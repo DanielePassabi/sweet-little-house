@@ -103,6 +103,12 @@ jobs:
           node tests/solar.mjs
           node tests/wall-joints.mjs
 
+      - name: Upload site artifact
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: ./dist
+
+
   deploy:
     name: Deploy site
     needs: test
@@ -117,11 +123,6 @@ jobs:
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
 
-      - name: Upload site artifact
-        uses: actions/upload-pages-artifact@v4
-        with:
-          path: ./dist
-
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
