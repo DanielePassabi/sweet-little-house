@@ -14,7 +14,7 @@ import {createDiningSet} from './dining.js?v=20261014-5';
 import {kitchenVariants,getKitchenVariant,getDiningConfiguration} from './kitchen-variants.js?v=20261123-3';
 import {createKitchen} from './kitchen.js?v=20261123-3';
 import {createTelevisionVideo} from './television-video.js?v=20261014-2';
-import {createInteriorLighting,createCeiling,createWallPaint} from './interior-lighting.js?v=20261123-4';
+import {createInteriorLighting,createCeiling,createWallPaint,smartFixtures} from './interior-lighting.js?v=20261128-3';
 import {createDoors} from './doors.js?v=20261101-1';
 import {createWindows} from './windows.js?v=20261101-1';
 import {hingedDoorLayout} from './hinged-doors.js';
@@ -746,15 +746,50 @@ function updateDaylight(){
  renderer.shadowMap.needsUpdate=true;renderState.invalidate();
 }
 sunDateInput.oninput=sunTimeInput.oninput=()=>{solarPending=true;};
+const lampCacheKey='sweet-little-house.govee.v1';
+try{indoorLighting.restore(JSON.parse(localStorage.getItem(lampCacheKey)));}catch{/* Use defaults when storage is unavailable. */}
+const lampTarget=$('#lamp-target'),lampOn=$('#lamp-on'),level=$('#lamp-level'),kelvin=$('#light-temperature'),color=$('#lamp-color'),mode=$('#lamp-mode');
+for(const fixture of smartFixtures)lampTarget.add(new Option(fixture.label,fixture.id));
+function syncLampControls(){
+ const state=indoorLighting.state;
+ $('#interior-lights').checked=state.enabled;
+ $('#govee-controls').disabled=!state.enabled;
+ const lamps=lampTarget.value==='all'?Object.values(state.lamps):[state.lamps[lampTarget.value]];
+ const first=lamps[0],mixed=key=>lamps.some(lamp=>lamp[key]!==first[key]);
+ lampOn.checked=first.on;lampOn.indeterminate=mixed('on');
+ mode.value=mixed('mode')?'mixed':first.mode;
+ level.value=first.brightness;kelvin.value=first.kelvin;color.value=first.color;
+ $('#lamp-level-value').value=mixed('brightness')?'Valori diversi':first.brightness+'%';
+ $('#lamp-kelvin-value').value=mixed('kelvin')?'Valori diversi':first.kelvin+' K';
+ $('#lamp-color-value').value=mixed('color')?'Colori diversi':first.color.toUpperCase();
+ $('#lamp-white-field').hidden=mode.value==='rgb';
+ $('#lamp-rgb-field').hidden=mode.value==='white';
+}
+function saveLampControls(){
+ const {enabled,lamps}=indoorLighting.state;
+ try{localStorage.setItem(lampCacheKey,JSON.stringify({enabled,lamps}));}catch{/* In-memory controls still work. */}
+}
+function changeLamp(patch){
+ indoorLighting.setLamp(lampTarget.value,patch);
+ updateIndirectLight();
+ syncLampControls();renderState.invalidate();
+}
+lampTarget.onchange=syncLampControls;
+lampOn.onchange=()=>changeLamp({on:lampOn.checked});
+mode.onchange=()=>changeLamp({mode:mode.value});
+level.oninput=()=>changeLamp({brightness:level.valueAsNumber});
+kelvin.oninput=()=>changeLamp({kelvin:kelvin.valueAsNumber,mode:'white'});
+color.oninput=()=>changeLamp({color:color.value,mode:'rgb'});
+$('#govee-controls').addEventListener('change',saveLampControls);
 function updateInteriorLighting(){
- const enabled=$('#interior-lights').checked;
- indoorLighting.setState(enabled,Number($('#light-temperature').value));updateIndirectLight();
+ const enabled=indoorLighting.state.enabled;
+ updateIndirectLight();
  for(const light of stripLights)light.intensity=enabled?1.15:0;
  stripDiffuser.emissiveIntensity=enabled?2:0;
  for(const halo of [...stripWashes,...mirrorHalos])halo.visible=enabled;
- renderState.invalidate();
+ syncLampControls();renderState.invalidate();
 }
-$('#interior-lights').onchange=$('#light-temperature').onchange=updateInteriorLighting;
+$('#interior-lights').onchange=e=>{indoorLighting.setEnabled(e.target.checked);updateInteriorLighting();saveLampControls();};
 updateInteriorLighting();
 const grassTexture=makeGrassTexture();
 const grassMaterial=new THREE.MeshStandardMaterial({color:'#f2f8ec',map:grassTexture,bumpMap:grassTexture,bumpScale:.002,roughness:1});

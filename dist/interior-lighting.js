@@ -1,21 +1,41 @@
 import * as THREE from './vendor/three.module.js';
 import {HEIGHT,footprint,insidePolygon,point,rooms} from './model.js';
 
-// Indicative positions, not electrical points surveyed from the architectural PDF.
-export const ceilingLayout=[
- {id:'living-lounge',room:'living',x:5.45,z:9.9,size:.50,intensity:20},
- {id:'living-kitchen',room:'living',x:6.2,z:13.3,size:.50,intensity:20},
- {id:'bedroom',room:'bedroom',x:6.0,z:3.0,size:.42,intensity:13},
- {id:'room2',room:'room2',x:2.0,z:1.6,size:.42,intensity:13},
- {id:'room3',room:'room3',x:1.48,z:6.72,size:.42,intensity:12},
- {id:'bath1',room:'bath1',x:1.28,z:4.14,size:.32,intensity:10},
- {id:'bath2',room:'bath2',x:6.66,z:6.55,size:.32,intensity:10},
- {id:'hall-north',room:'hall',x:3.58,z:4.84,size:.28,intensity:7},
- {id:'hall-south',room:'hall',x:4.40,z:7.02,size:.28,intensity:7},
+// Positions in metres; the hall point is the centroid of its floor polygon.
+export const smartFixtures=[
+ {id:'living-lounge',label:'Salotto · divano e TV',room:'living',x:5.45,z:9.9,intensity:13},
+ {id:'kitchen-table',label:'Cucina · tavolo',room:'living',x:4.35,z:13.10,intensity:13},
+ {id:'kitchen-center',label:'Cucina · zona lavoro',room:'living',x:8.10,z:13.65,intensity:13},
+ {id:'hall',label:'Disimpegno',room:'hall',x:4.084,z:6.113,intensity:13},
+ {id:'bedroom',label:'Camera matrimoniale',room:'bedroom',x:6.0,z:3.0,intensity:13},
+ {id:'room2',label:'Camera 2',room:'room2',x:2.0,z:1.6,intensity:13},
+ {id:'room3',label:'Camera 3',room:'room3',x:1.48,z:6.72,intensity:12},
+ {id:'bath1',label:'Bagno 1',room:'bath1',x:1.28,z:4.14,intensity:10},
+ {id:'bath2',label:'Bagno 2',room:'bath2',x:6.66,z:6.55,intensity:10}
+].map(fixture=>({...fixture,size:.30,smart:true}));
+export const ceilingLayout=[...smartFixtures,
  {id:'utility',room:'utility',x:1.28,z:9.50,size:.32,intensity:9}
 ];
-// Display-balanced approximations; this is a visual preview, not a lux survey.
-export const lightTemperatures={3000:'#ffd1a0',4000:'#fff1df'};
+const defaults={on:true,brightness:100,mode:'white',kelvin:3000,color:'#ff9966'};
+
+function updateSettings(state,patch){
+ if(!patch||typeof patch!=='object')return;
+ if(typeof patch.on==='boolean')state.on=patch.on;
+ if(Number.isFinite(patch.brightness))state.brightness=THREE.MathUtils.clamp(Math.round(patch.brightness),1,100);
+ if(Number.isFinite(patch.kelvin))state.kelvin=THREE.MathUtils.clamp(Math.round(patch.kelvin),2700,6500);
+ if(typeof patch.color==='string'&&/^#[a-f0-9]{6}$/i.test(patch.color))state.color=patch.color.toLowerCase();
+ if(['rgb','white'].includes(patch.mode))state.mode=patch.mode;
+}
+
+// Display white points at the endpoints and former warm/neutral presets.
+function lampColor(state){
+ if(state.mode==='rgb')return new THREE.Color(state.color);
+ const stops=[[2700,'#ffc18c'],[3000,'#ffd1a0'],[4000,'#fff1df'],[6500,'#f5f8ff']];
+ for(let i=1;i<stops.length;i++){
+  const [k,c]=stops[i],[prev,pc]=stops[i-1];
+  if(state.kelvin<=k)return new THREE.Color(pc).lerp(new THREE.Color(c),(state.kelvin-prev)/(k-prev));
+ }
+}
 
 export function createWallPaint(){
  return new THREE.MeshStandardMaterial({color:'#f6f5ef',roughness:.91});
@@ -42,7 +62,10 @@ export function createCeiling(){
  const samples=Array.from({length:width*height},(_,i)=>{
   const x=bounds.min.x+(i%width+.5)*span.x/width,z=bounds.min.z+(Math.floor(i/width)+.5)*span.z/height;
   const room=rooms.find(r=>insidePolygon(x,z,r.polygon));
-  return {x,z,fixtures:ceilingLayout.flatMap((f,index)=>f.room===room?.id?[index]:[])};
+  const fixtures=ceilingLayout.flatMap((f,index)=>f.room===room?.id?[index]:[]);
+  // The Bergamin pendant is an additional source in the living area.
+  if(room?.id==='living')fixtures.push(ceilingLayout.length);
+  return {x,z,fixtures};
  });
  const roof=new THREE.Mesh(geometry,material);roof.name='closed-ceiling';
  roof.castShadow=true;roof.receiveShadow=true;
@@ -55,7 +78,9 @@ export function createCeiling(){
   samples.forEach(({x,z,fixtures},i)=>{
    tint.copy(daylight);
    for(const index of fixtures){
-    const light=lights[index],dx=x-light.position.x,dz=z-light.position.z;
+    const light=lights[index];
+    if(!light)continue;
+    const dx=x-light.position.x,dz=z-light.position.z;
     const strength=light.intensity*.002/(1+(dx*dx+dz*dz)*.35);
     tint.r+=light.color.r*strength;tint.g+=light.color.g*strength;tint.b+=light.color.b*strength;
    }
@@ -72,60 +97,101 @@ export function createCeiling(){
 export function createInteriorLighting(scene){
  const group=new THREE.Group();group.name='ceiling-luminaires';scene.add(group);
  const frameMaterial=new THREE.MeshStandardMaterial({color:'#e5e5e1',roughness:.7,metalness:.08});
- const diffuserMaterial=new THREE.MeshStandardMaterial({color:'#fffaf1',roughness:1,emissive:lightTemperatures[3000],emissiveIntensity:1.4});
- const bodies=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),frameMaterial,ceilingLayout.length);
- const diffusers=new THREE.InstancedMesh(new THREE.PlaneGeometry(1,1),diffuserMaterial,ceilingLayout.length);
- bodies.name='square-ceiling-frames';diffusers.name='square-ceiling-diffusers';
- // The light origin is immediately below the diffuser; it never illuminates
- // the top of a wall. The luminaire body itself cannot shadow its own light.
- bodies.receiveShadow=true;diffusers.receiveShadow=false;group.add(bodies,diffusers);
+ // Rounded square moulding, with the rear luminous band just below the ceiling.
+ const outline=new THREE.Shape(),r=.055,h=.5;
+ outline.moveTo(-h+r,-h);outline.lineTo(h-r,-h);outline.quadraticCurveTo(h,-h,h,-h+r);
+ outline.lineTo(h,h-r);outline.quadraticCurveTo(h,h,h-r,h);
+ outline.lineTo(-h+r,h);outline.quadraticCurveTo(-h,h,-h,h-r);
+ outline.lineTo(-h,-h+r);outline.quadraticCurveTo(-h,-h,-h+r,-h);
+ const unit=new THREE.ExtrudeGeometry(outline,{depth:1,bevelEnabled:false,curveSegments:4});
+ unit.translate(0,0,-.5);unit.rotateX(Math.PI/2);
+ const count=ceilingLayout.length;
+ const luminous=new THREE.MeshBasicMaterial({color:0xffffff});
+ const bodies=new THREE.InstancedMesh(unit,frameMaterial,count);
+ const diffusers=new THREE.InstancedMesh(new THREE.ShapeGeometry(outline,4),luminous,count);
+ const rims=new THREE.InstancedMesh(unit,luminous,smartFixtures.length);
+ bodies.name='square-ceiling-frames';diffusers.name='square-ceiling-diffusers';rims.name='rgbic-perimeters';
+ bodies.receiveShadow=true;group.add(bodies,diffusers,rims);
  const dummy=new THREE.Object3D(),lights=[];
- const kitchenIndex=ceilingLayout.findIndex(f=>f.id==='living-kitchen');
+ const settings=Object.fromEntries(smartFixtures.map(f=>[f.id,{...defaults}]));
+ let enabled=true,fixturesVisible=true;
  ceilingLayout.forEach((layout,i)=>{
-  // Keep the replaceable kitchen fitting at the end of both instance buffers.
-  const slot=i===kitchenIndex?ceilingLayout.length-1:i>kitchenIndex?i-1:i;
-  dummy.rotation.set(0,0,0);dummy.position.set(layout.x,HEIGHT-.03,layout.z);dummy.scale.set(layout.size,.06,layout.size);dummy.updateMatrix();bodies.setMatrixAt(slot,dummy.matrix);
-  dummy.rotation.x=Math.PI/2;dummy.position.y=HEIGHT-.061;dummy.scale.set(layout.size-.035,layout.size-.035,1);dummy.updateMatrix();diffusers.setMatrixAt(slot,dummy.matrix);
-  const light=new THREE.SpotLight(lightTemperatures[3000],layout.intensity,7,Math.PI*.38,.62,2);
+  const depth=layout.smart ? .05 : .06;
+  dummy.rotation.set(0,0,0);dummy.position.set(layout.x,HEIGHT-depth/2,layout.z);dummy.scale.set(layout.size,depth,layout.size);dummy.updateMatrix();bodies.setMatrixAt(i,dummy.matrix);
+  if(layout.smart){
+   dummy.position.y=HEIGHT-.012;dummy.scale.set(.302,.009,.302);dummy.updateMatrix();rims.setMatrixAt(i,dummy.matrix);
+  }
+  dummy.rotation.x=Math.PI/2;dummy.position.y=HEIGHT-depth-.001;dummy.scale.set(layout.size-.018,layout.size-.018,1);dummy.updateMatrix();diffusers.setMatrixAt(i,dummy.matrix);
+  const light=new THREE.SpotLight(0xffffff,layout.intensity,7,Math.PI*.38,.62,2);
   light.name=layout.id;light.position.set(layout.x,HEIGHT-.075,layout.z);light.target.position.set(layout.x,0,layout.z);
-  // The wide cone covers several metres: 512 px produces visible stair steps
-  // at eye level. Cache 1024 px maps so extra raster work is only paid on edits.
-  light.castShadow=true;light.shadow.mapSize.set(1024,1024);
-  // Sun/view changes must not rebuild ten unchanged indoor shadow maps.
+  // Use smaller shadow maps for the nearby kitchen and dining fixtures.
+  const resolution=layout.id.startsWith('kitchen-')?768:1024;
+  light.castShadow=true;light.shadow.mapSize.set(resolution,resolution);
+  // Sun/view changes must not rebuild unchanged indoor shadow maps.
   light.shadow.autoUpdate=false;light.shadow.needsUpdate=true;
   light.shadow.camera.near=.05;light.shadow.camera.far=7;
   light.shadow.bias=-.00004;light.shadow.normalBias=.003;
   light.userData.onIntensity=layout.intensity;group.add(light,light.target);lights.push(light);
  });
- for(const mesh of [bodies,diffusers]){mesh.instanceMatrix.needsUpdate=true;mesh.computeBoundingBox();mesh.computeBoundingSphere();}
- let enabled=true,kelvin=3000,fixturesVisible=true,kitchenPendant=null;
- return {group,lights,diffuserMaterial,
+ for(const mesh of [bodies,diffusers,rims]){mesh.instanceMatrix.needsUpdate=true;mesh.computeBoundingBox();mesh.computeBoundingSphere();}
+ // The Bergamin pendant has its own warm source, switched by the master control.
+ const pendantLight=new THREE.SpotLight(lampColor(defaults),3.6,7,Math.PI*.38,.62,2);
+ pendantLight.name='bergamin-pendant';pendantLight.castShadow=true;
+ pendantLight.shadow.mapSize.set(768,768);pendantLight.shadow.autoUpdate=false;
+ pendantLight.shadow.camera.near=.05;pendantLight.shadow.camera.far=7;
+ pendantLight.shadow.bias=-.00004;pendantLight.shadow.normalBias=.003;
+ const pendantMaterial=new THREE.MeshStandardMaterial({color:'#fffaf1',roughness:1,emissive:pendantLight.color});
+ let kitchenPendant=null;
+ function refresh(){
+  ceilingLayout.forEach((layout,i)=>{
+   const state=settings[layout.id]??defaults,light=lights[i];
+   const level=enabled&&state.on?state.brightness/100:0;
+   light.color.copy(lampColor(state));light.intensity=layout.intensity*level;
+   const glow=light.color.clone().multiplyScalar(1.65*level).addScalar(.08);
+   diffusers.setColorAt(i,glow);
+   if(layout.smart)rims.setColorAt(i,glow);
+  });
+  pendantLight.intensity=enabled?3.6:0;
+  pendantMaterial.emissiveIntensity=enabled?1.4:0;
+  diffusers.instanceColor.needsUpdate=rims.instanceColor.needsUpdate=true;
+ }
+ refresh();
+ return {group,lights,
   setKitchenPendant(pendant){
-   kitchenPendant=pendant;
-   bodies.count=diffusers.count=ceilingLayout.length-(pendant?1:0);
-   const light=lights[kitchenIndex],layout=ceilingLayout[kitchenIndex];
-   // The pendant's diffuser sits much closer to the counter than the ceiling panel.
-   light.userData.onIntensity=pendant?3.6:layout.intensity;
-   light.intensity=enabled?light.userData.onIntensity:0;
-   if(pendant){
-    pendant.visible=fixturesVisible;
-    pendant.getObjectByName('pendant-diffuser').material=diffuserMaterial;
-    light.position.copy(pendant.position);light.position.y-=.012;
-   }else light.position.set(layout.x,HEIGHT-.075,layout.z);
-   light.target.position.set(light.position.x,0,light.position.z);
-   for(const object of [light,light.target]){object.updateMatrix();object.updateMatrixWorld(true);}
-   light.shadow.needsUpdate=true;
+   if(kitchenPendant===pendant)return;
+   if(kitchenPendant){
+    group.remove(pendantLight,pendantLight.target);lights.pop();
+   }
+   kitchenPendant=pendant??null;
+   if(!kitchenPendant)return;
+   kitchenPendant.visible=fixturesVisible;
+   kitchenPendant.getObjectByName('pendant-diffuser').material=pendantMaterial;
+   pendantLight.position.copy(kitchenPendant.position);pendantLight.position.y-=.012;
+   pendantLight.target.position.set(pendantLight.position.x,0,pendantLight.position.z);
+   group.add(pendantLight,pendantLight.target);lights.push(pendantLight);
+   for(const object of [pendantLight,pendantLight.target]){object.updateMatrix();object.updateMatrixWorld(true);}
+   pendantLight.shadow.needsUpdate=true;
   },
   setFixturesVisible(visible){
-   fixturesVisible=!!visible;bodies.visible=diffusers.visible=fixturesVisible;
+   fixturesVisible=!!visible;bodies.visible=diffusers.visible=rims.visible=fixturesVisible;
    if(kitchenPendant)kitchenPendant.visible=fixturesVisible;
   },
   invalidateShadows(){for(const light of lights)light.shadow.needsUpdate=true;},
-  setState(on,temperature){
-   enabled=!!on;kelvin=Object.hasOwn(lightTemperatures,temperature)?Number(temperature):3000;
-   for(const light of lights){light.intensity=enabled?light.userData.onIntensity:0;light.color.set(lightTemperatures[kelvin]);}
-   diffuserMaterial.emissive.set(lightTemperatures[kelvin]);diffuserMaterial.emissiveIntensity=enabled?1.4:0;
+  setEnabled(on){enabled=!!on;refresh();},
+  setLamp(id,patch){
+   const targets=id==='all'?Object.values(settings):[settings[id]];
+   for(const state of targets)if(state)updateSettings(state,patch);
+   refresh();
   },
-  get state(){return {enabled,kelvin,fixturesVisible,fixtureCount:lights.length};}
+  restore(saved){
+   if(typeof saved?.enabled==='boolean')enabled=saved.enabled;
+   const lamps=saved?.lamps;
+   // Carry settings from the two kitchen points in the previous preview.
+   updateSettings(settings['living-lounge'],lamps?.['kitchen-peninsula']);
+   updateSettings(settings['kitchen-center'],lamps?.['kitchen-sink']);
+   for(const {id} of smartFixtures)updateSettings(settings[id],lamps?.[id]);
+   refresh();
+  },
+  get state(){return {enabled,fixturesVisible,fixtureCount:lights.length,lamps:structuredClone(settings)};}
  };
 }

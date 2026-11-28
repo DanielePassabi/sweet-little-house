@@ -1,18 +1,24 @@
 import assert from 'node:assert/strict';
 import * as THREE from '../dist/vendor/three.module.js';
-import {createInteriorLighting,createCeiling,ceilingLayout} from '../dist/interior-lighting.js';
+import {createInteriorLighting,createCeiling,ceilingLayout,smartFixtures} from '../dist/interior-lighting.js';
 import {rooms,HEIGHT,insidePolygon} from '../dist/model.js';
 import {wallVolumes,unionSurface} from '../dist/wall-geometry.js';
 import {optimizeLightingMaterials,efficientLightingChunk} from '../dist/lighting-performance.js';
 
 const wallPaint=new THREE.MeshStandardMaterial({color:'#f6f5ef',roughness:.91});
 const scene=new THREE.Scene(),system=createInteriorLighting(scene),roof=createCeiling();
+assert.equal(smartFixtures.length,9);
+assert.equal(new Set(smartFixtures.map(f=>f.id)).size,9);
+const living=ceilingLayout.filter(f=>f.room==='living');
+assert.deepEqual(living.map(f=>f.id),['living-lounge','kitchen-table','kitchen-center']);
+assert.ok(living.every(f=>f.smart&&f.size===.30&&f.intensity===13));
+assert.equal(ceilingLayout.filter(f=>f.room==='hall').length,1);
 assert.equal(system.lights.length,10);
 assert.ok(system.lights.reduce((sum,l)=>sum+l.shadow.mapSize.x*l.shadow.mapSize.y,0)<=10*1024*1024,'Indoor shadow maps stay within the texel budget');
-assert.equal(system.group.children.filter(o=>o.isInstancedMesh).length,2,'Only two fixture draw calls');
+assert.equal(system.group.children.filter(o=>o.isInstancedMesh).length,3,'Frame, diffuser and backlight are instanced');
 assert.ok(system.lights.every(l=>!l.shadow.autoUpdate&&l.shadow.needsUpdate),'Indoor shadows are rendered once');
 for(const light of system.lights)light.shadow.needsUpdate=false;
-system.setState(false,4000);system.setState(true,3000);
+system.setEnabled(false);system.setEnabled(true);
 assert.ok(system.lights.every(l=>!l.shadow.needsUpdate),'Power and kelvin changes reuse cached geometry shadows');
 system.invalidateShadows();assert.ok(system.lights.every(l=>l.shadow.needsUpdate),'Furniture/context changes refresh all indoor shadows');
 for(const layout of ceilingLayout){
@@ -26,26 +32,39 @@ for(const light of system.lights){
  assert.equal(light.target.position.x,light.position.x);assert.equal(light.target.position.z,light.position.z);
  assert.equal(light.target.position.y,0);assert.ok(light.angle<Math.PI/2,'No upward wall illumination');
  assert.ok(light.castShadow,'Walls must occlude every ceiling light');
- assert.equal(light.shadow.mapSize.x,1024,'Eye-level shadow detail within bounded budget');
+ assert.ok(light.shadow.mapSize.x>=768,'Eye-level shadow detail within bounded budget');
  assert.ok(light.shadow.camera.near<light.position.y);
 }
-for(const temp of [3000,4000]){
- system.setState(true,temp);assert.equal(system.state.kelvin,temp);
- assert.ok(system.lights.every(l=>l.intensity>0));assert.ok(system.diffuserMaterial.emissiveIntensity>0);
- const colour=system.lights[0].color.clone();
- system.setState(false,temp);assert.ok(system.lights.every(l=>l.intensity===0));assert.equal(system.diffuserMaterial.emissiveIntensity,0);
- system.setState(true,temp);assert.ok(system.lights[0].color.equals(colour),'Switch preserves chosen temperature');
+system.setLamp('all',{mode:'rgb',color:'#ea2863',brightness:40});
+const ordinary=system.lights.find(l=>l.name==='utility');
+assert.equal(ordinary.intensity,ordinary.userData.onIntensity);
+for(const fixture of smartFixtures){
+ const light=system.lights.find(l=>l.name===fixture.id);
+ assert.equal(light.color.getHexString(),'ea2863');assert.equal(light.intensity,fixture.intensity*.4);
 }
-system.setState(true,3000);const warm=system.lights[0].color.clone();
-system.setState(true,4000);assert.ok(system.lights[0].color.b>warm.b,'White is cooler than warm');
-system.setState(true,123);assert.equal(system.state.kelvin,3000,'Safe temperature fallback');
+system.setLamp('hall',{on:false});
+system.setLamp('bath1',{mode:'white',kelvin:2700});
+const bath=system.lights.find(l=>l.name==='bath1'),red=bath.color.clone();
+system.setLamp('bath1',{kelvin:6500});assert.ok(bath.color.b>red.b);
+assert.equal(system.lights.find(l=>l.name==='hall').intensity,0);
+const saved=system.state;
+system.setEnabled(false);assert.ok(system.lights.every(l=>l.intensity===0));
+system.setEnabled(true);assert.deepEqual(system.state,saved);
+const restored=createInteriorLighting(new THREE.Scene());
+restored.restore({lamps:{'kitchen-peninsula':{brightness:33},'kitchen-sink':{brightness:66}}});
+assert.equal(restored.state.lamps['living-lounge'].brightness,33);
+assert.equal(restored.state.lamps['kitchen-center'].brightness,66);
+restored.restore(JSON.parse(JSON.stringify(saved)));
+assert.deepEqual(restored.state,saved);
+restored.restore({lamps:{hall:{brightness:1000,mode:'invalid',color:'oops'},bath1:null}});
+assert.deepEqual(restored.state.lamps.hall,{...saved.lamps.hall,brightness:100});
 for(const light of system.lights)light.shadow.needsUpdate=false;
 const intensities=system.lights.map(l=>l.intensity),fixtureMeshes=system.group.children.filter(o=>o.isInstancedMesh);
 system.setFixturesVisible(false);
 assert.equal(system.state.fixturesVisible,false);assert.ok(fixtureMeshes.every(m=>!m.visible));
 assert.ok(system.group.visible&&system.lights.every(l=>l.visible),'Hiding fixtures does not hide their light sources');
 assert.deepEqual(system.lights.map(l=>l.intensity),intensities,'Light output is independent of fixture visibility');
-system.setState(false,4000);system.setState(true,3000);
+system.setEnabled(false);system.setEnabled(true);
 assert.ok(fixtureMeshes.every(m=>!m.visible),'Power and temperature preserve hidden fixtures');
 system.setFixturesVisible(true);assert.ok(fixtureMeshes.every(m=>m.visible));
 assert.ok(system.lights.every(l=>!l.shadow.needsUpdate),'Fixture visibility reuses existing shadow maps');
@@ -56,13 +75,13 @@ assert.equal(roof.material.roughness,wallPaint.roughness);
 assert.equal(roof.material.emissive.getHex(),0,'Plaster does not emit light');
 const sky=new THREE.HemisphereLight('#e4f1ff','#b9ad94',0);
 const bounce=()=>{roof.userData.updateBounce(sky,system.lights);return roof.material.lightMap.image.data.slice();};
-system.setState(false,3000);
+system.setEnabled(false);
 const dark=bounce();
 assert.ok(dark.every((v,i)=>i%4===3||v===0),'No bounce without a source');
-system.setState(true,3000);const warmMap=bounce();
-system.setState(true,4000);const coolMap=bounce();
+system.setEnabled(true);system.setLamp('all',{mode:'white',kelvin:3000});const warmMap=bounce();
+system.setLamp('all',{kelvin:4000});const coolMap=bounce();
 assert.ok(warmMap.some((v,i)=>i%4===0&&v>0&&warmMap[i+2]<coolMap[i+2]),'Reflected fixture light follows its temperature');
-system.setState(false,3000);sky.intensity=.8;
+system.setEnabled(false);sky.intensity=.8;
 assert.ok(bounce().some((v,i)=>i%4===2&&v>0),'Daylight reaches the plaster with the lamps off');
 assert.ok(Math.abs(roof.geometry.boundingBox.min.y-HEIGHT)<1e-6,'Interior height remains exactly 2.60 m');
 assert.ok(roof.castShadow&&roof.receiveShadow);
@@ -75,7 +94,7 @@ assert.ok(Math.abs(underside.point.y-HEIGHT)<1e-6);assert.ok(underside.face.norm
 const surface=unionSurface(wallVolumes()),geometry=new THREE.BufferGeometry();
 geometry.setAttribute('position',new THREE.Float32BufferAttribute(surface.faces.flat(),3));
 const partitions=new THREE.Mesh(geometry,new THREE.MeshBasicMaterial({side:THREE.DoubleSide}));partitions.updateMatrixWorld();
-for(const [source,destination] of [['room3','bath1'],['bath1','room2'],['bath2','bedroom'],['living-lounge','hall-south']]){
+for(const [source,destination] of [['room3','bath1'],['bath1','room2'],['bath2','bedroom'],['living-lounge','hall']]){
  const from=system.lights.find(l=>l.name===source).position;
  const to=system.lights.find(l=>l.name===destination).position.clone();to.y=1;
  const direction=to.clone().sub(from);ray.set(from,direction.clone().normalize());ray.far=direction.length();

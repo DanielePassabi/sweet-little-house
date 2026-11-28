@@ -1,0 +1,1 @@
+Prima di iniziare un nuovo sviluppo, salva eventuali modifiche locali e aggiorna il ramo con `git pull --ff-only`. Se il ramo è divergente, integra i commit remoti preservando il lavoro locale prima di proseguire.

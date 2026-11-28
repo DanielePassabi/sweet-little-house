@@ -202,13 +202,18 @@ for(const [id,part,inside,approach,obstacle] of [
 }
 for(const {x,z} of [...fourth.modules,...fourth.stools,fourth.breakfast])assert.equal(canWalk(x,z,.05),false);
 const lighting=createInteriorLighting(new THREE.Scene()),pendant=finalGroup.userData.pendant;
-const source=lighting.lights.find(light=>light.name==='living-kitchen'),ceilingPosition=source.position.clone();
+const source=lighting.lights.find(light=>light.name==='kitchen-center'),ceilingPosition=source.position.clone();
 const frames=lighting.group.getObjectByName('square-ceiling-frames');
 lighting.setKitchenPendant(pendant);
 assert.equal(frames.count,lighting.lights.length-1);
-close(source.position.y,fourth.pendant.bottom-.012,'Kitchen light shines from the pendant');
+const pendantSource=lighting.lights.find(light=>light.name==='bergamin-pendant');
+close(pendantSource.position.y,fourth.pendant.bottom-.012,'Pendant light shines from its diffuser');
+assert.ok(source.position.equals(ceilingPosition),'Kitchen Govee stays on the ceiling');
+lighting.setLamp('kitchen-center',{mode:'rgb',color:'#0088ee',brightness:50});
+assert.equal(source.color.getHexString(),'0088ee');assert.equal(pendantSource.intensity,3.6);
+assert.equal(frames.count,10,'All ceiling fixtures coexist with the Bergamin pendant');
 lighting.setFixturesVisible(false);assert.equal(pendant.visible,false);assert.ok(source.intensity>0);
-lighting.setState(false,4000);assert.equal(source.intensity,0);
+lighting.setEnabled(false);assert.equal(source.intensity,0);assert.equal(pendantSource.intensity,0);
 lighting.setKitchenPendant(null);assert.ok(source.position.equals(ceilingPosition));
 assert.equal(frames.count,lighting.lights.length);assert.equal(source.intensity,0);
 setKitchenCollisionVariant('1');

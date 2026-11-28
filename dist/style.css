@@ -102,3 +102,8 @@ body.is-starting{overflow:hidden}
  .walk-mode .map-card svg{height:85px}
 }
 @media(pointer:coarse) and (max-height:600px){.walk-mode .view-caption,.walk-mode .map-card{display:none}}
+
+#govee-controls{min-width:0;margin:18px 0 0;padding:0;border:0;border-top:1px solid var(--line)}
+#govee-controls legend{padding:0 8px 0 0;font-size:13px;font-weight:600}
+#govee-controls .field[hidden]{display:none}
+#govee-controls output{font-variant-numeric:tabular-nums}

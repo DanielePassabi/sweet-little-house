@@ -5,10 +5,10 @@
  <title>Sweet Little House · La tua casa in 3D</title>
  <meta name="description" content="Esplora il modello in scala della tua casa: ambienti arredati, materiali e giardino.">
  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23203140'/%3E%3Cpath d='M7 15L16 7l9 8v11h-7v-8h-4v8H7z' fill='%23e9f0ed'/%3E%3C/svg%3E">
- <link rel="stylesheet" href="./style.css?v=20261123-2">
+ <link rel="stylesheet" href="./style.css?v=20261128-3">
  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;450;500;550;600;650;700&amp;family=Manrope:wght@400;500;600;650;700;750&amp;display=swap" media="print" onload="this.media='all'">
  <script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/controls/OrbitControls.js":"./vendor/OrbitControls.js"}}</script>
- <link rel="modulepreload" href="./app.js?v=20261123-4">
+ <link rel="modulepreload" href="./app.js?v=20261128-3">
  <noscript><style>#startup-status,.startup-track{display:none}</style></noscript>
 </head>
 <body class="is-starting">
@@ -61,7 +61,18 @@
    <section class="panel-section entryway-settings"><h2>L’ingresso</h2><p class="note">Scarpiera: 105 cm di larghezza × 100 cm di altezza.<br>Profondità da chiusa: 25 cm · Sospesa a 18 cm da terra.</p><div class="door-buttons"><button type="button" data-shoe-part="flap" aria-pressed="false">Apri ribalta</button><button type="button" data-shoe-part="drawer" aria-pressed="false">Apri cassetto</button></div><p id="shoe-depth" class="note">Profondità occupata: 25 cm</p><p id="shoe-status" class="note" role="status">Clicca il frontale della ribalta o del cassetto per aprire e chiudere.</p></section>
    <section class="panel-section finish-section"><div class="section-heading"><h2>I pavimenti</h2><span class="small-tag">Due finiture</span></div><div class="material-stack"><div class="material"><div class="material-sample bathroom-tile-sample"></div><div><strong>Zona giorno, bagni e disimpegno · Gres</strong><span>Grigio caldo · finitura opaca</span></div></div><div class="material"><div class="material-sample parquet-sample"></div><div><strong>Tre camere · Rovere naturale</strong><span>Doghe sfalsate · finitura opaca</span></div></div></div><label class="field">Formato piastrelle<select id="tile-size"><option value=".6">60 × 60 cm</option><option value=".8">80 × 80 cm</option><option value="1.2">120 × 120 cm</option></select></label></section>
    <section class="panel-section sunlight-settings"><h2>Luce e orientamento</h2><p class="note">Fiume Veneto · ora italiana<br>Ovest ↑ · Nord → · Est ↓ · Sud ←</p><label class="field">Data<input id="sun-date" type="date" min="2000-01-01" max="2100-12-31" aria-label="Data della simulazione solare"></label><label class="field">Ora <output id="sun-time-value">14:30</output><input id="sun-time" type="range" min="300" max="1320" step="10" value="870" aria-label="Ora italiana del sole"></label><p id="sun-status" class="note"></p></section>
-   <section class="panel-section interior-settings"><h2>Luci interne</h2><label class="field">Mostra lampade a soffitto<input id="ceiling-fixtures" type="checkbox" checked></label><label class="field">Accendi le luci<input id="interior-lights" type="checkbox" checked></label><label class="field">Temperatura plafoniere<select id="light-temperature"><option value="3000">Calda · 3000 K</option><option value="4000">Bianca · 4000 K</option></select></label><p class="note">La visibilità delle lampade è indipendente dalla luce.<br>Posizioni indicative: la pianta non specifica l’impianto elettrico.</p></section>
+   <section class="panel-section interior-settings"><h2>Luci interne</h2>
+    <label class="field">Mostra lampade a soffitto<input id="ceiling-fixtures" type="checkbox" checked></label>
+    <label class="field">Interruttore generale<input id="interior-lights" type="checkbox" checked></label>
+    <fieldset id="govee-controls"><legend>Plafoniere Govee</legend>
+     <label class="field">Controlla<select id="lamp-target"><option value="all">Tutte le 9 plafoniere</option></select></label>
+     <label class="field">Accensione<input id="lamp-on" type="checkbox" checked></label>
+     <label class="field">Luminosità <output id="lamp-level-value" for="lamp-level"></output><input id="lamp-level" type="range" min="1" max="100"></label>
+     <label class="field">Modalità<select id="lamp-mode"><option value="mixed" disabled>Mista</option><option value="white">Bianco</option><option value="rgb">Colore RGB</option></select></label>
+     <label class="field" id="lamp-rgb-field">Colore <output id="lamp-color-value" for="lamp-color"></output><input id="lamp-color" type="color"></label>
+     <label class="field" id="lamp-white-field">Temperatura <output id="lamp-kelvin-value" for="light-temperature"></output><input id="light-temperature" type="range" min="2700" max="6500" step="100"></label>
+    </fieldset>
+   </section>
    <section class="panel-section door-settings"><h2>Le porte</h2><div class="door-buttons"><button type="button" data-door="bedroom" aria-pressed="false">Apri Camera matrimoniale</button><button type="button" data-door="room2" aria-pressed="false">Apri Camera 2</button><button type="button" data-door="room3" aria-pressed="false">Apri Camera 3</button><button type="button" data-door="utility" aria-pressed="false">Apri Locale tecnico</button><button type="button" data-door="bath1" aria-pressed="false">Apri Bagno 1</button><button type="button" data-door="bath2" aria-pressed="false">Apri Bagno 2</button><button type="button" data-door="hall" aria-pressed="false">Apri Zona giorno / disimpegno</button><button type="button" data-door="terrace" aria-pressed="false">Apri Portafinestra terrazzo</button></div><p id="door-status" class="note" role="status">Clicca una porta per aprirla o chiuderla. In Pianta gli archi indicano l’ingombro delle ante.</p></section>
    <section class="panel-section window-settings"><h2>Le finestre</h2><div id="window-buttons" class="door-buttons"></div><p id="window-status" class="note" role="status">Clicca una finestra per aprirla o chiuderla.</p></section>
    <section class="panel-section robot-settings"><h2>Robot aspirapolvere</h2><p id="robot-status" class="note" role="status">In ricarica · Bagno 2</p><div class="door-buttons"><button id="robot-toggle" type="button" aria-pressed="false">Avvia pulizia</button><button id="robot-home" type="button" disabled>Torna alla base</button><button id="robot-focus" type="button">Inquadra robot</button></div><p class="note">Clicca il robot per avviare o mettere in pausa. Apre le porte lungo il percorso e torna alla base nel Bagno 2. Terrazza e locale tecnico esclusi.</p></section>
@@ -76,7 +87,7 @@
   try{
    // Give the cover a paint before the cached module starts building the house.
    await nextPaint();await nextPaint();
-   const {firstFrameReady}=await import('./app.js?v=20261123-4');
+   const {firstFrameReady}=await import('./app.js?v=20261128-3');
    status.textContent='Preparazione della vista 3D…';
    await firstFrameReady;
    await nextPaint();
