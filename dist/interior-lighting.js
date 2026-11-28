@@ -1,12 +1,13 @@
 import * as THREE from './vendor/three.module.js';
 import {HEIGHT,footprint,insidePolygon,point,rooms} from './model.js';
 
-// Positions in metres; the hall point is the centroid of its floor polygon.
+// Positions in metres. The hall fitting is halfway along the corridor,
+// midway between the finished faces of its side walls at that point.
 export const smartFixtures=[
  {id:'living-lounge',label:'Salotto · divano e TV',room:'living',x:5.45,z:9.9,intensity:13},
  {id:'kitchen-table',label:'Cucina · tavolo',room:'living',x:4.35,z:13.10,intensity:13},
  {id:'kitchen-center',label:'Cucina · zona lavoro',room:'living',x:8.10,z:13.65,intensity:13},
- {id:'hall',label:'Disimpegno',room:'hall',x:4.084,z:6.113,intensity:13},
+ {id:'hall',label:'Disimpegno',room:'hall',x:3.623,z:5.860,intensity:13},
  {id:'bedroom',label:'Camera matrimoniale',room:'bedroom',x:6.0,z:3.0,intensity:13},
  {id:'room2',label:'Camera 2',room:'room2',x:2.0,z:1.6,intensity:13},
  {id:'room3',label:'Camera 3',room:'room3',x:1.48,z:6.72,intensity:12},

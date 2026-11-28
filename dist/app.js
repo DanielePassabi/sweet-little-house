@@ -14,7 +14,7 @@ import {createDiningSet} from './dining.js?v=20261014-5';
 import {kitchenVariants,getKitchenVariant,getDiningConfiguration} from './kitchen-variants.js?v=20261123-3';
 import {createKitchen} from './kitchen.js?v=20261123-3';
 import {createTelevisionVideo} from './television-video.js?v=20261014-2';
-import {createInteriorLighting,createCeiling,createWallPaint,smartFixtures} from './interior-lighting.js?v=20261128-3';
+import {createInteriorLighting,createCeiling,createWallPaint,smartFixtures} from './interior-lighting.js?v=20261128-4';
 import {createDoors} from './doors.js?v=20261101-1';
 import {createWindows} from './windows.js?v=20261101-1';
 import {hingedDoorLayout} from './hinged-doors.js';

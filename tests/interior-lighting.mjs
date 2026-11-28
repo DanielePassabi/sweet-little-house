@@ -13,6 +13,25 @@ const living=ceilingLayout.filter(f=>f.room==='living');
 assert.deepEqual(living.map(f=>f.id),['living-lounge','kitchen-table','kitchen-center']);
 assert.ok(living.every(f=>f.smart&&f.size===.30&&f.intensity===13));
 assert.equal(ceilingLayout.filter(f=>f.room==='hall').length,1);
+// Measure against the actual partitions (including lintels), not the room outline.
+const hallIndex=ceilingLayout.findIndex(f=>f.room==='hall');
+const hall=ceilingLayout[hallIndex],wallsAtCeiling=wallVolumes().filter(v=>v.max[1]>=HEIGHT);
+for(const [axis,cross,center,offset] of [[0,2,hall.x,hall.z],[2,0,hall.z,hall.x]]){
+ const crossing=wallsAtCeiling.filter(v=>v.min[cross]<=offset&&offset<=v.max[cross]);
+ const low=Math.max(...crossing.map(v=>v.max[axis]).filter(edge=>edge<center));
+ const high=Math.min(...crossing.map(v=>v.min[axis]).filter(edge=>edge>center));
+ assert.ok(Math.abs(center-(low+high)/2)<.001,'Hall lamp is centred between opposite wall faces');
+}
+for(const mesh of system.group.children.filter(o=>o.isInstancedMesh)){
+ const matrix=new THREE.Matrix4();
+ mesh.getMatrixAt(hallIndex,matrix);
+ mesh.geometry.computeBoundingBox();
+ const bounds=mesh.geometry.boundingBox.clone().applyMatrix4(matrix);
+ for(const wall of wallsAtCeiling){
+  const solid=new THREE.Box3(new THREE.Vector3(...wall.min),new THREE.Vector3(...wall.max));
+  assert.ok(!bounds.intersectsBox(solid),`Hall ${mesh.name} clears all partitions`);
+ }
+}
 assert.equal(system.lights.length,10);
 assert.ok(system.lights.reduce((sum,l)=>sum+l.shadow.mapSize.x*l.shadow.mapSize.y,0)<=10*1024*1024,'Indoor shadow maps stay within the texel budget');
 assert.equal(system.group.children.filter(o=>o.isInstancedMesh).length,3,'Frame, diffuser and backlight are instanced');
@@ -90,13 +109,14 @@ const ray=new THREE.Raycaster(new THREE.Vector3(5.6,1.75,10),new THREE.Vector3(0
 const underside=ray.intersectObject(roof)[0];assert.ok(underside,'Closed ceiling visible from below');
 assert.ok(Math.abs(underside.point.y-HEIGHT)<1e-6);assert.ok(underside.face.normal.y<-.99,'Underside normal faces into the room');
 
-// Rays from a source to a neighbouring room must encounter a real partition.
+// Aim at solid partitions. The centred hall target aligns with the living-room
+// doorway, so test its lintel above the 2.10 m opening.
 const surface=unionSurface(wallVolumes()),geometry=new THREE.BufferGeometry();
 geometry.setAttribute('position',new THREE.Float32BufferAttribute(surface.faces.flat(),3));
 const partitions=new THREE.Mesh(geometry,new THREE.MeshBasicMaterial({side:THREE.DoubleSide}));partitions.updateMatrixWorld();
 for(const [source,destination] of [['room3','bath1'],['bath1','room2'],['bath2','bedroom'],['living-lounge','hall']]){
  const from=system.lights.find(l=>l.name===source).position;
- const to=system.lights.find(l=>l.name===destination).position.clone();to.y=1;
+ const to=system.lights.find(l=>l.name===destination).position.clone();to.y=destination==='hall'?2.30:1;
  const direction=to.clone().sub(from);ray.set(from,direction.clone().normalize());ray.far=direction.length();
  assert.ok(ray.intersectObject(partitions).length>0,`${source} cannot shine through the partition into ${destination}`);
 }
