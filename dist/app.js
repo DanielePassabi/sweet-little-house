@@ -870,7 +870,7 @@ function selectRoom(id){
    orthographic.zoom=bedroom?Math.min(3.1,18*host.clientWidth/host.clientHeight/4.1):1.6;orthographic.updateProjectionMatrix();
   }
  }
- if(isTouch){$('#panel').classList.remove('open');$('#panel-toggle').setAttribute('aria-expanded','false');}
+ if(panelMobile.matches)setPanelOpen(false);
 }
 let viewportWidth=0,viewportHeight=0;
 function resize(){const w=host.clientWidth,h=host.clientHeight;if(!w||!h)return;viewportWidth=w;viewportHeight=h;renderState.invalidate();renderer.setSize(w,h);perspective.aspect=w/h;perspective.updateProjectionMatrix();const half=9;orthographic.left=-half*w/h;orthographic.right=half*w/h;orthographic.top=half;orthographic.bottom=-half;orthographic.updateProjectionMatrix();}
@@ -1002,7 +1002,19 @@ $('#eye-height').oninput=e=>{
  }else eyeHeight=newHeight;
  $('#eye-value').textContent=eyeHeight.toFixed(2).replace('.',',')+' m';resetMovement();
 };
-$('#panel-toggle').onclick=()=>{const open=$('#panel').classList.toggle('open');$('#panel-toggle').setAttribute('aria-expanded',open);};
+const panelMobile=matchMedia('(max-width:700px)');
+const panelToggle=$('#panel-toggle');
+function setPanelOpen(open){
+ $('#panel').classList.toggle('open',open);
+ $('#panel').hidden=!open;
+ document.querySelector('main').classList.toggle('panel-hidden',!open);
+ panelToggle.setAttribute('aria-expanded',String(open));
+ panelToggle.setAttribute('aria-label',open?'Nascondi impostazioni':'Mostra impostazioni');
+ panelToggle.textContent=open?'Nascondi pannello':'Impostazioni';
+}
+panelToggle.onclick=()=>setPanelOpen(panelToggle.getAttribute('aria-expanded')!=='true');
+panelMobile.addEventListener('change',()=>setPanelOpen(!panelMobile.matches));
+setPanelOpen(!panelMobile.matches);
 
 function clearMeasurements(){for(const child of [...measurementGroup.children]){child.geometry?.dispose();child.material?.dispose();measurementGroup.remove(child);}measurePoints=[];}
 function toggleMeasure(on=!measuring){measuring=on;$('#measure').classList.toggle('active',on);$('#measure').setAttribute('aria-pressed',on);controls.enabled=view==='orbit'&&!on;$('#measure-result').hidden=!on;$('#measure-result').textContent='Seleziona due punti sul pavimento';renderer.domElement.style.cursor=on?'crosshair':'';clearMeasurements();}

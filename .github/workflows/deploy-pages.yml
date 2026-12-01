@@ -22,6 +22,8 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -102,6 +104,9 @@ jobs:
           node tests/floor-layout.mjs
           node tests/solar.mjs
           node tests/wall-joints.mjs
+
+      - name: Update project version
+        run: node scripts/update-version.mjs
 
       - name: Upload site artifact
         uses: actions/upload-pages-artifact@v4

@@ -5,10 +5,10 @@
  <title>Sweet Little House · La tua casa in 3D</title>
  <meta name="description" content="Esplora il modello in scala della tua casa: ambienti arredati, materiali e giardino.">
  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23203140'/%3E%3Cpath d='M7 15L16 7l9 8v11h-7v-8h-4v8H7z' fill='%23e9f0ed'/%3E%3C/svg%3E">
- <link rel="stylesheet" href="./style.css?v=20261130-1">
+ <link rel="stylesheet" href="./style.css?v=20261201-1">
  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;450;500;550;600;650;700&amp;family=Manrope:wght@400;500;600;650;700;750&amp;display=swap" media="print" onload="this.media='all'">
  <script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/controls/OrbitControls.js":"./vendor/OrbitControls.js"}}</script>
- <link rel="modulepreload" href="./app.js?v=20261130-2">
+ <link rel="modulepreload" href="./app.js?v=20261201-1">
  <noscript><style>#startup-status,.startup-track{display:none}</style></noscript>
 </head>
 <body class="is-starting">
@@ -26,7 +26,7 @@
    </div>
   </div>
  </section>
- <header inert><div class="brand"><span class="brand-mark">⌂</span><div><strong>Sweet Little House</strong><span>SUB. 4 / IL TUO SPAZIO</span></div></div><div class="header-meta"><span class="version">Prima ricostruzione</span><span>01</span></div><button id="panel-toggle" class="mobile-only" aria-controls="panel" aria-label="Apri o chiudi le impostazioni" aria-expanded="false">Impostazioni</button></header>
+ <header inert><div class="brand"><span class="brand-mark">⌂</span><div><strong>Sweet Little House</strong><span>SUB. 4 / IL TUO SPAZIO</span></div></div><div class="header-meta"><!-- project-version --><time datetime="2026-12-01">Ultima modifica · 1 dicembre 2026</time><span class="version" title="48 commit nella cronologia del progetto" aria-label="Versione 48, 48 revisioni">v48</span><!-- /project-version --></div><button id="panel-toggle" aria-controls="panel" aria-label="Apri o chiudi le impostazioni" aria-expanded="false">Impostazioni</button></header>
  <main inert aria-busy="true">
   <section id="viewer" aria-label="Modello 3D interattivo dell’appartamento">
    <div id="scene"></div>
@@ -109,7 +109,7 @@
   try{
    // Give the cover a paint before the cached module starts building the house.
    await nextPaint();await nextPaint();
-   const {firstFrameReady}=await import('./app.js?v=20261130-2');
+   const {firstFrameReady}=await import('./app.js?v=20261201-1');
    status.textContent='Preparazione della vista 3D…';
    await firstFrameReady;
    await nextPaint();
