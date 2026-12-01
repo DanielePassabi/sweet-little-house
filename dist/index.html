@@ -5,10 +5,10 @@
  <title>Sweet Little House · La tua casa in 3D</title>
  <meta name="description" content="Esplora il modello in scala della tua casa: ambienti arredati, materiali e giardino.">
  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23203140'/%3E%3Cpath d='M7 15L16 7l9 8v11h-7v-8h-4v8H7z' fill='%23e9f0ed'/%3E%3C/svg%3E">
- <link rel="stylesheet" href="./style.css?v=20261128-3">
+ <link rel="stylesheet" href="./style.css?v=20261130-1">
  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;450;500;550;600;650;700&amp;family=Manrope:wght@400;500;600;650;700;750&amp;display=swap" media="print" onload="this.media='all'">
  <script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/controls/OrbitControls.js":"./vendor/OrbitControls.js"}}</script>
- <link rel="modulepreload" href="./app.js?v=20261128-4">
+ <link rel="modulepreload" href="./app.js?v=20261130-2">
  <noscript><style>#startup-status,.startup-track{display:none}</style></noscript>
 </head>
 <body class="is-starting">
@@ -26,7 +26,7 @@
    </div>
   </div>
  </section>
- <header inert><div class="brand"><span class="brand-mark">⌂</span><div><strong>Sweet Little House</strong><span>SUB. 4 / IL TUO SPAZIO</span></div></div><div class="header-meta"><span class="version">Prima ricostruzione</span><span>01</span></div><button id="panel-toggle" class="mobile-only" aria-label="Apri o chiudi le impostazioni" aria-expanded="false">Impostazioni</button></header>
+ <header inert><div class="brand"><span class="brand-mark">⌂</span><div><strong>Sweet Little House</strong><span>SUB. 4 / IL TUO SPAZIO</span></div></div><div class="header-meta"><span class="version">Prima ricostruzione</span><span>01</span></div><button id="panel-toggle" class="mobile-only" aria-controls="panel" aria-label="Apri o chiudi le impostazioni" aria-expanded="false">Impostazioni</button></header>
  <main inert aria-busy="true">
   <section id="viewer" aria-label="Modello 3D interattivo dell’appartamento">
    <div id="scene"></div>
@@ -45,24 +45,28 @@
     <div class="walk-actions"><button data-move="jump" type="button">Salta</button><button data-move="run" type="button" aria-label="Tieni premuto per correre">Corri</button></div>
    </div>
   </section>
-  <aside id="panel">
-   <div class="panel-intro"><span class="eyebrow">LA CASA, IN SCALA</span><h1>Si parte dallo spazio.</h1><p>Ambienti arredati, materiali e luce.<br>La tua casa prende forma.</p></div>
-   <div class="facts"><div><strong>2,60 <small>m</small></strong><span>Altezza interna</span></div><div><strong>3</strong><span>Camere</span></div></div>
-   <section class="panel-section kitchen-settings"><h2>La cucina</h2><label class="field" for="kitchen-type">Configurazione<select id="kitchen-type" aria-describedby="kitchen-description"><option value="1">Tipo 1</option><option value="2">Tipo 2</option><option value="3">Tipo 3</option><option value="4" selected>Tipo 4 · Bergamin (definitiva)</option></select></label><p id="kitchen-description" class="note" aria-live="polite">Cucina definitiva Bergamin con frontali tortora, penisola a induzione, bancone in rovere per tre e forno a mezza colonna.</p>
+  <aside id="panel" aria-label="Impostazioni della casa">
+   <div class="panel-intro"><h1>Impostazioni</h1></div>
+   <details class="panel-section">
+    <summary>Esplora gli ambienti</summary>
+    <div class="panel-content"><div id="room-list"></div></div>
+   </details>
+   <details class="panel-section kitchen-settings">
+    <summary>La cucina</summary>
+    <div class="panel-content"><label class="field" for="kitchen-type">Configurazione<select id="kitchen-type" aria-describedby="kitchen-description"><option value="1">Tipo 1</option><option value="2">Tipo 2</option><option value="3">Tipo 3</option><option value="4" selected>Tipo 4 · Bergamin (definitiva)</option></select></label><p id="kitchen-description" class="note" aria-live="polite">Cucina definitiva Bergamin con frontali tortora, penisola a induzione, bancone in rovere per tre e forno a mezza colonna.</p>
     <div id="appliance-controls" hidden><div class="door-buttons">
      <button type="button" data-appliance="fridge" data-label="frigo" aria-pressed="false">Apri frigo</button>
      <button type="button" data-appliance="dishwasher" data-label="lavastoviglie" aria-pressed="false">Apri lavastoviglie</button>
      <button type="button" data-appliance="oven" data-label="forno" aria-pressed="false">Apri forno</button>
-    </div><p id="appliance-status" class="note" role="status"></p></div>
-   </section>
-   <section class="panel-section tv-settings"><h2>La TV</h2><label class="field">Video in loop<input id="tv-power" type="checkbox" checked></label><label class="field">Audio TV<input id="tv-audio" type="checkbox"></label><p id="tv-status" class="note" role="status">Riproduzione continua, anche fuori inquadratura.</p><button id="tv-play" type="button" hidden>Avvia video</button><a id="tv-external" href="https://www.youtube.com/watch?v=njX2bu-_Vw4" target="_blank" rel="noopener noreferrer" hidden>Apri su YouTube</a></section>
-   <section class="panel-section"><div class="section-heading"><h2>Esplora gli ambienti</h2><span>09</span></div><div id="room-list"></div></section>
-   <section class="panel-section"><h2>La camera matrimoniale</h2><label class="field" for="bedroom-type">Configurazione<select id="bedroom-type"><option value="1">Tipo 1 · Armadio lineare</option><option value="2" selected>Tipo 2 · Armadio ad angolo</option></select></label><div id="bed-storage-controls"><p class="note">Clicca il letto per aprire o richiudere il contenitore.</p><div class="door-buttons"><button id="bed-lift" type="button" aria-pressed="false">Solleva il letto</button></div></div></section>
-   <section class="panel-section entryway-settings"><h2>L’ingresso</h2><p class="note">Scarpiera: 105 cm di larghezza × 100 cm di altezza.<br>Profondità da chiusa: 25 cm · Sospesa a 18 cm da terra.</p><div class="door-buttons"><button type="button" data-shoe-part="flap" aria-pressed="false">Apri ribalta</button><button type="button" data-shoe-part="drawer" aria-pressed="false">Apri cassetto</button></div><p id="shoe-depth" class="note">Profondità occupata: 25 cm</p><p id="shoe-status" class="note" role="status">Clicca il frontale della ribalta o del cassetto per aprire e chiudere.</p></section>
-   <section class="panel-section finish-section"><div class="section-heading"><h2>I pavimenti</h2><span class="small-tag">Due finiture</span></div><div class="material-stack"><div class="material"><div class="material-sample bathroom-tile-sample"></div><div><strong>Zona giorno, bagni e disimpegno · Gres</strong><span>Grigio caldo · finitura opaca</span></div></div><div class="material"><div class="material-sample parquet-sample"></div><div><strong>Tre camere · Rovere naturale</strong><span>Doghe sfalsate · finitura opaca</span></div></div></div><label class="field">Formato piastrelle<select id="tile-size"><option value=".6">60 × 60 cm</option><option value=".8">80 × 80 cm</option><option value="1.2">120 × 120 cm</option></select></label></section>
-   <section class="panel-section sunlight-settings"><h2>Luce e orientamento</h2><p class="note">Fiume Veneto · ora italiana<br>Ovest ↑ · Nord → · Est ↓ · Sud ←</p><label class="field">Data<input id="sun-date" type="date" min="2000-01-01" max="2100-12-31" aria-label="Data della simulazione solare"></label><label class="field">Ora <output id="sun-time-value">14:30</output><input id="sun-time" type="range" min="300" max="1320" step="10" value="870" aria-label="Ora italiana del sole"></label><p id="sun-status" class="note"></p></section>
-   <section class="panel-section interior-settings"><h2>Luci interne</h2>
-    <label class="field">Mostra lampade a soffitto<input id="ceiling-fixtures" type="checkbox" checked></label>
+    </div><p id="appliance-status" class="note" role="status"></p></div></div>
+   </details>
+   <details class="panel-section">
+    <summary>La camera matrimoniale</summary>
+    <div class="panel-content"><label class="field" for="bedroom-type">Configurazione<select id="bedroom-type"><option value="1">Tipo 1 · Armadio lineare</option><option value="2" selected>Tipo 2 · Armadio ad angolo</option></select></label><div id="bed-storage-controls"><p class="note">Clicca il letto per aprire o richiudere il contenitore.</p><div class="door-buttons"><button id="bed-lift" type="button" aria-pressed="false">Solleva il letto</button></div></div></div>
+   </details>
+   <details class="panel-section">
+    <summary>Illuminazione</summary>
+    <div class="panel-content"><div class="panel-subsection"><h2>Luci interne</h2><label class="field">Mostra lampade a soffitto<input id="ceiling-fixtures" type="checkbox" checked></label>
     <label class="field">Interruttore generale<input id="interior-lights" type="checkbox" checked></label>
     <fieldset id="govee-controls"><legend>Plafoniere Govee</legend>
      <label class="field">Controlla<select id="lamp-target"><option value="all">Tutte le 9 plafoniere</option></select></label>
@@ -71,14 +75,32 @@
      <label class="field">Modalità<select id="lamp-mode"><option value="mixed" disabled>Mista</option><option value="white">Bianco</option><option value="rgb">Colore RGB</option></select></label>
      <label class="field" id="lamp-rgb-field">Colore <output id="lamp-color-value" for="lamp-color"></output><input id="lamp-color" type="color"></label>
      <label class="field" id="lamp-white-field">Temperatura <output id="lamp-kelvin-value" for="light-temperature"></output><input id="light-temperature" type="range" min="2700" max="6500" step="100"></label>
-    </fieldset>
-   </section>
-   <section class="panel-section door-settings"><h2>Le porte</h2><div class="door-buttons"><button type="button" data-door="bedroom" aria-pressed="false">Apri Camera matrimoniale</button><button type="button" data-door="room2" aria-pressed="false">Apri Camera 2</button><button type="button" data-door="room3" aria-pressed="false">Apri Camera 3</button><button type="button" data-door="utility" aria-pressed="false">Apri Locale tecnico</button><button type="button" data-door="bath1" aria-pressed="false">Apri Bagno 1</button><button type="button" data-door="bath2" aria-pressed="false">Apri Bagno 2</button><button type="button" data-door="hall" aria-pressed="false">Apri Zona giorno / disimpegno</button><button type="button" data-door="terrace" aria-pressed="false">Apri Portafinestra terrazzo</button></div><p id="door-status" class="note" role="status">Clicca una porta per aprirla o chiuderla. In Pianta gli archi indicano l’ingombro delle ante.</p></section>
-   <section class="panel-section window-settings"><h2>Le finestre</h2><div id="window-buttons" class="door-buttons"></div><p id="window-status" class="note" role="status">Clicca una finestra per aprirla o chiuderla.</p></section>
-   <section class="panel-section robot-settings"><h2>Robot aspirapolvere</h2><p id="robot-status" class="note" role="status">In ricarica · Bagno 2</p><div class="door-buttons"><button id="robot-toggle" type="button" aria-pressed="false">Avvia pulizia</button><button id="robot-home" type="button" disabled>Torna alla base</button><button id="robot-focus" type="button">Inquadra robot</button></div><p class="note">Clicca il robot per avviare o mettere in pausa. Apre le porte lungo il percorso e torna alla base nel Bagno 2. Terrazza e locale tecnico esclusi.</p></section>
-   <section class="panel-section performance-setting"><span>Prestazioni</span><button id="performance-toggle" type="button" aria-pressed="false" aria-controls="performance-overlay">Mostra FPS</button></section>
-   <details class="panel-section"><summary>Vista e riferimenti</summary><label class="field">Etichette ambienti<input type="checkbox" id="show-labels" checked></label><label class="field">Altezza occhi <output id="eye-value">1,75 m</output><input id="eye-height" type="range" min="1.2" max="1.9" step=".05" value="1.75"></label><p class="note">Pianta confermata · altezza 2,60 m.<br>Aperture e finiture sono stimate. Il garage è escluso. Le misure del modello non sostituiscono un rilievo.</p></details>
-    <div class="panel-footer"><span class="empty-icon">◇</span><span>Arredo in corso<br><strong>Zona giorno, terrazza, locale tecnico, bagni e camere.</strong></span></div>
+    </fieldset></div><div class="panel-subsection"><h2>Luce naturale</h2><p class="note">Fiume Veneto · ora italiana<br>Ovest ↑ · Nord → · Est ↓ · Sud ←</p><label class="field">Data<input id="sun-date" type="date" min="2000-01-01" max="2100-12-31" aria-label="Data della simulazione solare"></label><label class="field">Ora <output id="sun-time-value">14:30</output><input id="sun-time" type="range" min="300" max="1320" step="10" value="870" aria-label="Ora italiana del sole"></label><p id="sun-status" class="note"></p></div></div>
+   </details>
+   <details class="panel-section">
+    <summary>Porte e finestre</summary>
+    <div class="panel-content"><div class="panel-subsection"><h2>Porte</h2><div class="door-buttons"><button type="button" data-door="bedroom" aria-pressed="false">Apri Camera matrimoniale</button><button type="button" data-door="room2" aria-pressed="false">Apri Camera 2</button><button type="button" data-door="room3" aria-pressed="false">Apri Camera 3</button><button type="button" data-door="utility" aria-pressed="false">Apri Locale tecnico</button><button type="button" data-door="bath1" aria-pressed="false">Apri Bagno 1</button><button type="button" data-door="bath2" aria-pressed="false">Apri Bagno 2</button><button type="button" data-door="hall" aria-pressed="false">Apri Zona giorno / disimpegno</button><button type="button" data-door="terrace" aria-pressed="false">Apri Portafinestra terrazzo</button></div><p id="door-status" class="note" role="status">Clicca una porta per aprirla o chiuderla. In Pianta gli archi indicano l’ingombro delle ante.</p></div><div class="panel-subsection"><h2>Finestre</h2><div id="window-buttons" class="door-buttons"></div><p id="window-status" class="note" role="status">Clicca una finestra per aprirla o chiuderla.</p></div></div>
+   </details>
+   <details class="panel-section finish-section">
+    <summary>I pavimenti</summary>
+    <div class="panel-content"><div class="material-stack"><div class="material"><div class="material-sample bathroom-tile-sample"></div><div><strong>Zona giorno, bagni e disimpegno · Gres</strong><span>Grigio caldo · finitura opaca</span></div></div><div class="material"><div class="material-sample parquet-sample"></div><div><strong>Tre camere · Rovere naturale</strong><span>Doghe sfalsate · finitura opaca</span></div></div></div><label class="field">Formato piastrelle<select id="tile-size"><option value=".6">60 × 60 cm</option><option value=".8">80 × 80 cm</option><option value="1.2">120 × 120 cm</option></select></label></div>
+   </details>
+   <details class="panel-section entryway-settings">
+    <summary>L’ingresso</summary>
+    <div class="panel-content"><p class="note">Scarpiera: 105 cm di larghezza × 100 cm di altezza.<br>Profondità da chiusa: 25 cm · Sospesa a 18 cm da terra.</p><div class="door-buttons"><button type="button" data-shoe-part="flap" aria-pressed="false">Apri ribalta</button><button type="button" data-shoe-part="drawer" aria-pressed="false">Apri cassetto</button></div><p id="shoe-depth" class="note">Profondità occupata: 25 cm</p><p id="shoe-status" class="note" role="status">Clicca il frontale della ribalta o del cassetto per aprire e chiudere.</p></div>
+   </details>
+   <details class="panel-section tv-settings">
+    <summary>La TV</summary>
+    <div class="panel-content"><div class="panel-subsection"><h2>Mobile TV · 270 cm</h2><div class="door-buttons"><button type="button" data-tv-drawer="1" aria-pressed="false">Apri cassetto 1</button><button type="button" data-tv-drawer="2" aria-pressed="false">Apri cassetto 2</button><button type="button" data-tv-drawer="3" aria-pressed="false">Apri cassetto 3</button><button type="button" data-tv-drawer="4" aria-pressed="false">Apri cassetto 4</button></div><p id="tv-drawer-status" class="note" role="status"></p></div><label class="field">Video in loop<input id="tv-power" type="checkbox" checked></label><label class="field">Audio TV<input id="tv-audio" type="checkbox"></label><p id="tv-status" class="note" role="status">Riproduzione continua, anche fuori inquadratura.</p><button id="tv-play" type="button" hidden>Avvia video</button><a id="tv-external" href="https://www.youtube.com/watch?v=njX2bu-_Vw4" target="_blank" rel="noopener noreferrer" hidden>Apri su YouTube</a></div>
+   </details>
+   <details class="panel-section robot-settings">
+    <summary>Robot aspirapolvere</summary>
+    <div class="panel-content"><p id="robot-status" class="note" role="status">In ricarica · Bagno 2</p><div class="door-buttons"><button id="robot-toggle" type="button" aria-pressed="false">Avvia pulizia</button><button id="robot-home" type="button" disabled>Torna alla base</button><button id="robot-focus" type="button">Inquadra robot</button></div><p class="note">Clicca il robot per avviare o mettere in pausa. Apre le porte lungo il percorso e torna alla base nel Bagno 2. Terrazza e locale tecnico esclusi.</p></div>
+   </details>
+   <details class="panel-section">
+    <summary>Vista e riferimenti</summary>
+    <div class="panel-content"><label class="field">Etichette ambienti<input type="checkbox" id="show-labels" checked></label><label class="field">Altezza occhi <output id="eye-value">1,75 m</output><input id="eye-height" type="range" min="1.2" max="1.9" step=".05" value="1.75"></label><p class="note">Pianta confermata · altezza 2,60 m.<br>Aperture e finiture sono stimate. Il garage è escluso. Le misure del modello non sostituiscono un rilievo.</p><div class="performance-setting"><span>Prestazioni</span><button id="performance-toggle" type="button" aria-pressed="false" aria-controls="performance-overlay">Mostra FPS</button></div><div class="facts"><div><strong>2,60 <small>m</small></strong><span>Altezza interna</span></div><div><strong>3</strong><span>Camere</span></div></div></div>
+   </details>
   </aside>
  </main>
  <script type="module">
@@ -87,7 +109,7 @@
   try{
    // Give the cover a paint before the cached module starts building the house.
    await nextPaint();await nextPaint();
-   const {firstFrameReady}=await import('./app.js?v=20261128-4');
+   const {firstFrameReady}=await import('./app.js?v=20261130-2');
    status.textContent='Preparazione della vista 3D…';
    await firstFrameReady;
    await nextPaint();

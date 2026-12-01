@@ -75,7 +75,7 @@ export const kitchenType3={id:'3',name:'Tipo 3',description:'Frigo integrato, ra
   ...thirdStools.map(c=>circleCollider({...c,r:.25}))],
 };
 export function getDiningConfiguration(variant){return variant.dining??{table:diningLayout,chairs:diningChairs,colliders:diningColliders};}
-export const kitchenType4={...bergaminLayout,dining:kitchenType3.dining};
+export const kitchenType4={...bergaminLayout,dining:getDiningConfiguration(kitchenType2)};
 export const kitchenVariants=[kitchenType1,kitchenType2,kitchenType3,kitchenType4];
 export function getKitchenVariant(id){
  const variant=kitchenVariants.find(k=>k.id===String(id));

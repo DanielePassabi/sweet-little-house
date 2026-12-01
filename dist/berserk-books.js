@@ -1,16 +1,16 @@
 import * as THREE from './vendor/three.module.js';
 
 // Collection paperbacks: 13 × 18 cm. Spine thicknesses are illustrative.
-// Two rows preserve their scale inside the existing 46 cm compartment.
-export const berserkBay={x:-.479,width:.460,bottom:.112,top:.576,shelfTop:.344,shelfThickness:.012};
+// Two rows, front to back, fit inside a single drawer at their original scale.
+export const berserkBay={x:0,width:.615,bottom:.066,top:.414,rear:-.20,front:.185};
 const columns=16,cellWidth=64,cellHeight=512,atlasWidth=1024,atlasHeight=2048;
 export const berserkVolumes=[];
-for(const [first,count,bottom] of [[1,22,berserkBay.shelfTop],[23,21,berserkBay.bottom]]){
+for(const [first,count,z] of [[1,22,.05],[23,21,-.11]]){
  const widths=Array.from({length:count},(_,i)=>[.0185,.0192,.018,.0201,.0196,.0206,.0188][(first+i-1)%7]);
  const span=widths.reduce((a,b)=>a+b,0)+(count-1)*.0005;
  let cursor=berserkBay.x-span/2;
  for(let i=0;i<count;i++){
-  const width=widths[i];berserkVolumes.push({number:first+i,x:cursor+width/2,bottom,width,height:.18,depth:.13,z:.135+(i%3-1)*.0007});cursor+=width+.0005;
+  const width=widths[i];berserkVolumes.push({number:first+i,x:cursor+width/2,bottom:berserkBay.bottom,width,height:.18,depth:.13,z:z+(i%3-1)*.0007});cursor+=width+.0005;
  }
 }
 
@@ -59,10 +59,8 @@ function paperTexture(){
  const texture=new THREE.DataTexture(data,size,size);texture.colorSpace=THREE.SRGBColorSpace;texture.generateMipmaps=true;texture.minFilter=THREE.LinearMipmapLinearFilter;texture.needsUpdate=true;return texture;
 }
 
-export function createBerserkCollection(parent,woodMaterial){
+export function createBerserkCollection(parent){
  const root=new THREE.Group();root.name='berserk-collection-1-43';parent.add(root);root.userData.volumes=berserkVolumes;
- const shelf=new THREE.Mesh(new THREE.BoxGeometry(berserkBay.width,berserkBay.shelfThickness,.445),woodMaterial);
- shelf.name='manga-middle-shelf';shelf.position.set(berserkBay.x,berserkBay.shelfTop-berserkBay.shelfThickness/2,-.013);root.add(shelf);
  const paper=new THREE.MeshStandardMaterial({color:'#f0e9d8',map:paperTexture(),roughness:1});
  const cover=new THREE.MeshStandardMaterial({color:'#141819',roughness:.72});
  const spineMaterial=new THREE.MeshStandardMaterial({color:'#ffffff',map:spineAtlas(),roughness:.78});

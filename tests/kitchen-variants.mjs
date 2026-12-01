@@ -134,7 +134,7 @@ for(const variant of kitchenVariants){
  for(const chair of config.chairs)assert.ok(canStand(chair.x,chair.z,.29),'Chairs stay inside the original walls');
 }
 const fourth=getKitchenVariant('4'),finalGroup=groups[3];
-assert.equal(getDiningConfiguration(fourth),thirdDining,'Final kitchen retains the previous dining set');
+assert.deepEqual(getDiningConfiguration(fourth),getDiningConfiguration(getKitchenVariant('2')),'Bergamin uses the Type 2 dining table, chairs and collision bounds');
 assert.equal(finalGroup.children.filter(o=>o.name==='breakfast-stool').length,3);
 const finalBounds=name=>new THREE.Box3().setFromObject(finalGroup.getObjectByName(name));
 const bar=finalBounds('oak-breakfast-bar'),cooktop=finalBounds('induction-hob'),tower=finalBounds('oven-door-glass');

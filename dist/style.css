@@ -78,6 +78,7 @@ body.is-starting{overflow:hidden}
 .tv-video-surface{position:absolute;left:0;top:0;width:960px;height:540px;transform-origin:0 0;pointer-events:none;background:#000}
 .tv-video-surface iframe{display:block;width:960px;height:540px;border:0;pointer-events:none;background:#000}
 .tv-settings button{margin-top:12px;padding:8px 12px;border:1px solid #cdd6da;border-radius:6px;background:#e9f0f5}
+.tv-settings .door-buttons button{margin-top:0}
 .tv-settings a{margin-top:10px;font-size:12px;color:#315c78}
 .tv-settings a:not([hidden]){display:block}
 .door-buttons{display:grid;gap:8px;margin-top:14px}
@@ -107,3 +108,29 @@ body.is-starting{overflow:hidden}
 #govee-controls legend{padding:0 8px 0 0;font-size:13px;font-weight:600}
 #govee-controls .field[hidden]{display:none}
 #govee-controls output{font-variant-numeric:tabular-nums}
+
+/* Native disclosures keep every control accessible by mouse, touch and keyboard. */
+#panel{min-width:0;overscroll-behavior:contain}
+.panel-intro h1{font-size:22px;letter-spacing:-.6px;margin:0 0 20px}
+details.panel-section{padding:0}
+details.panel-section:last-child{border-bottom:1px solid var(--line)}
+.panel-section>summary{
+ display:flex;align-items:center;justify-content:space-between;gap:16px;
+ min-height:54px;padding:14px 4px;list-style:none;
+ font-size:14px;font-weight:600;line-height:1.5;color:#203140;cursor:pointer;
+}
+.panel-section>summary::-webkit-details-marker{display:none}
+.panel-section>summary::after{
+ content:'';flex:0 0 7px;width:7px;height:7px;margin-right:4px;
+ border-right:1.5px solid #6b8190;border-bottom:1.5px solid #6b8190;
+ transform:rotate(-45deg);
+}
+.panel-section[open]>summary::after{transform:rotate(45deg)}
+.panel-section>summary:hover{color:#315c78;background:#f0f4f6}
+.panel-section>summary:focus-visible{outline:2px solid #315c78;outline-offset:-2px;border-radius:6px}
+.panel-content{padding:0 4px 22px}
+.panel-content select{max-width:100%;min-width:0}
+.panel-subsection+ .panel-subsection{margin-top:22px;padding-top:20px;border-top:1px solid var(--line)}
+.panel-subsection h2{font-size:12px;color:#647581}
+.panel-content .performance-setting{margin-top:20px}
+.panel-content .facts{padding:22px 0 0;margin:20px 0 0;border-top:1px solid var(--line)}

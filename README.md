@@ -172,7 +172,7 @@ I test verificano l’integrità del Tipo 1, tutte e tre le configurazioni, la p
 
 In **La cucina → Configurazione**, il Tipo 4 riprende i tre render Bergamin. La parete lavaggio ha frontali tortora opachi e schienale in pietra chiara. La penisola ospita l’induzione sotto la sospensione nera e un bancone in rovere con tre sgabelli. Sulla parete della finestra, il forno a mezza colonna affianca i ripiani a giorno con fondo in rovere e montanti antracite.
 
-Le dimensioni dei mobili sono stimate dai render e adattate alla pianta. La v4 usa la zona pranzo del Tipo 3. Alla prima apertura viene mostrata la v4. Se il browser ha già memorizzato una cucina, riapre la versione scelta.
+Le dimensioni dei mobili sono stimate dai render e adattate alla pianta. La v4 usa il tavolo tondo da 120 cm e le quattro sedie del Tipo 2. Alla prima apertura viene mostrata la v4. Se il browser ha già memorizzato una cucina, riapre la versione scelta.
 
 Sotto l’induzione ci sono due cassettoni sovrapposti, ciascuno con un frontale continuo. Il bancone in rovere prosegue fino al fondo della nicchia. Un clic sullo sportello del frigo, della lavastoviglie o del forno lo apre e lo richiude. Gli stessi comandi sono disponibili nel pannello **La cucina**.
 

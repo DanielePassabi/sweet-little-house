@@ -1,6 +1,6 @@
 import * as THREE from './vendor/three.module.js';
 import {kitchenType1} from './kitchen-layout.js?v=20261012-1';
-import {roundedTopPoints} from './kitchen-variants.js?v=20261123-3';
+import {roundedTopPoints} from './kitchen-variants.js?v=20261130-1';
 import {addBergaminKitchen} from './bergamin-kitchen.js?v=20261123-3';
 
 // The same module dimensions drive the rendered kitchen and walking collisions.

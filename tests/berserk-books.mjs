@@ -15,17 +15,14 @@ for(let index=0;index<43;index++){
  assert.ok(Math.abs(pageBounds.min.y-v.bottom-.0015)<1e-7,'Page block sits inside the supported cover');
  assert.ok(v.bottom+v.height<bay.top,'Books fit below the cabinet top');
  assert.ok(v.x-v.width/2>bay.x-bay.width/2&&v.x+v.width/2<bay.x+bay.width/2,'Every volume fits between the dividers');
- if(index>0&&v.bottom===berserkVolumes[index-1].bottom){const previous=berserkVolumes[index-1];assert.ok(v.x-v.width/2>previous.x+previous.width/2,'Neighbouring books do not overlap');}
+ assert.ok(v.z-v.depth/2>bay.rear&&v.z+v.depth/2<bay.front,'Books fit within the drawer depth');
+ if(index>0&&Math.abs(v.z-berserkVolumes[index-1].z)<.01){const previous=berserkVolumes[index-1];assert.ok(v.x-v.width/2>previous.x+previous.width/2,'Neighbouring books do not overlap');}
  regions.add(`${Math.floor(uv.getX(index*10)*16)},${Math.floor((1-uv.getY(index*10+5))*4)}`);
 }
 assert.equal(regions.size,43,'Every spine has a separate numbered region in the shared atlas');
-for(const bottom of [bay.bottom,bay.shelfTop]){
- const row=berserkVolumes.filter(v=>v.bottom===bottom),span=row.at(-1).x+row.at(-1).width/2-row[0].x+row[0].width/2;
- assert.ok(span>bay.width*.88&&span<bay.width,'Both rows fill the compartment at realistic scale');
-}
-const shelfBounds=new THREE.Box3().setFromObject(root.getObjectByName('manga-middle-shelf'));
-assert.ok(Math.abs(shelfBounds.max.y-bay.shelfTop)<1e-7);
-assert.ok(berserkVolumes.filter(v=>v.bottom===bay.bottom).every(v=>v.bottom+v.height<shelfBounds.min.y),'Lower books clear the intermediate shelf');
+const rows=[berserkVolumes.slice(0,22),berserkVolumes.slice(22)];
+assert.ok(Math.max(...rows[1].map(v=>v.z+v.depth/2))<Math.min(...rows[0].map(v=>v.z-v.depth/2)),'Front and rear rows do not overlap');
+assert.ok(berserkVolumes.every(v=>v.bottom===bay.bottom),'All books rest on the drawer floor');
 let meshes=0,triangles=0;root.traverse(o=>{assert.ok(!o.isLight);if(o.isMesh){meshes++;triangles+=(o.geometry.index?.count??o.geometry.attributes.position.count)/3*(o.count??1);}});
-assert.equal(meshes,4,'43 detailed books use only four draw calls including the shelf');assert.ok(triangles<2500);
-console.log(`PASS: Berserk 1–43, 13 × 18 cm paperbacks in two supported rows, individual numbered atlas regions, real clearances and four draw calls; ${triangles} triangles.`);
+assert.equal(meshes,3,'43 detailed books use three draw calls');assert.ok(triangles<2500);
+console.log(`PASS: Berserk 1–43, 13 × 18 cm paperbacks in two rows inside one drawer, individual numbered atlas regions, real clearances and three draw calls; ${triangles} triangles.`);
