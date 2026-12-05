@@ -36,8 +36,9 @@ import {createOriginalBed} from './original-bed.js?v=20261114-3';
 import {bedLayout,bridge,originalBedroom} from './bedroom-layout.js';
 import {createSanitaryFixtures} from './sanitary.js?v=20261016-4';
 import {createWineCabinet} from './wine-cabinet.js?v=20261016-5';
+import {createUtilityRoom} from './utility.js?v=20261205-1';
 import {sofaLayout,sofaPumpkins,sofaCoffeeTable} from './sofa-layout.js?v=20261012-1';
-import {canWalk,canWalkWithoutDoors,intersects,furnitureColliders,safeRoomPosition,setKitchenCollisionVariant,setBedroomCollisionVariant,setDoorCollisionTest,setShoeCabinetExtent} from './furniture-collisions.js?v=20261130-2';
+import {canWalk,canWalkWithoutDoors,intersects,furnitureColliders,safeRoomPosition,setKitchenCollisionVariant,setBedroomCollisionVariant,setDoorCollisionTest,setShoeCabinetExtent} from './furniture-collisions.js?v=20261205-1';
 import {applyMaterialDetails,applyKitchenMaterials} from './material-details.js?v=20261117-1';
 import {solarPosition,romeDate} from './solar.js?v=20260916-1';
 
@@ -245,33 +246,12 @@ const entryCabinet=entrywayFurniture.userData.controller;
 const mediaStation=createMediaStation(furniture,box,{black:furnitureBlack,screen:screenMaterial,wall:white});
 const televisionVideo=createTelevisionVideo({host,screen:mediaStation.getObjectByName('oled-screen'),invalidate:()=>renderState.invalidate(),controls:{power:$('#tv-power'),audio:$('#tv-audio'),play:$('#tv-play'),status:$('#tv-status'),link:$('#tv-external')}});
 
-// Utility room: boiler and meter on the left, sink in the centre, stacked
-// washer/dryer on the right, all facing the entrance from the terrace.
-const utilityFixtures=new THREE.Group();model.add(utilityFixtures);
-const utilityBox=(w,h,d,material,x,y,z)=>box(w,h,d,material,x,y,z,utilityFixtures);
+// Utility plant and laundry face each other across the central entrance aisle.
 const applianceWhite=new THREE.MeshStandardMaterial({color:'#ecefea',roughness:.58});
 const applianceTrim=new THREE.MeshStandardMaterial({color:'#aab3b5',roughness:.45,metalness:.25});
 const applianceGlass=new THREE.MeshPhysicalMaterial({color:'#18252b',roughness:.18,metalness:.2});
 const ceramicMaterial=new THREE.MeshStandardMaterial({color:'#f5f5ef',roughness:.3});
-// Boiler and a small consumption meter.
-utilityBox(.58,.76,.25,applianceWhite,.40,1.76,8.69);
-utilityBox(.30,.13,.018,applianceGlass,.40,1.69,8.825);
-utilityBox(.31,.38,.17,applianceTrim,.40,1.10,8.65);
-utilityBox(.19,.10,.018,applianceGlass,.40,1.14,8.745);
-for(const x of [.31,.49]){const pipe=new THREE.Mesh(new THREE.CylinderGeometry(.018,.018,.34,10),applianceTrim);pipe.position.set(x,.83,8.69);utilityFixtures.add(pipe);}
-// Central utility sink with a compact cabinet and faucet.
-utilityBox(.66,.68,.46,applianceWhite,1.24,.36,8.80);
-utilityBox(.72,.09,.52,ceramicMaterial,1.24,.74,8.82);
-utilityBox(.48,.025,.32,applianceGlass,1.24,.79,8.86);
-const faucetStem=new THREE.Mesh(new THREE.CylinderGeometry(.025,.025,.28,12),applianceTrim);faucetStem.position.set(1.24,.94,8.61);utilityFixtures.add(faucetStem);
-utilityBox(.05,.05,.22,applianceTrim,1.24,1.07,8.71);
-// Front-loading washer and dryer stacked vertically.
-for(const y of [.45,1.30]){
- utilityBox(.66,.80,.65,applianceWhite,2.08,y,8.89);
- const door=new THREE.Mesh(new THREE.CylinderGeometry(.22,.22,.035,32),applianceGlass);door.rotation.x=Math.PI/2;door.position.set(2.08,y,9.235);utilityFixtures.add(door);
- const ring=new THREE.Mesh(new THREE.TorusGeometry(.235,.026,10,32),applianceTrim);ring.position.set(2.08,y,9.26);utilityFixtures.add(ring);
- utilityBox(.30,.09,.025,applianceGlass,1.96,y+.29,9.23);
-}
+const utilityFixtures=createUtilityRoom(model,box,{white:applianceWhite,metal:applianceTrim,dark:applianceGlass,ceramic:ceramicMaterial});
 
 // Outdoor terrace set: a round table with two tucked-in curved chairs and a striped
 // loveseat on the left-hand side when entering through the glazed door.
@@ -601,7 +581,7 @@ const assetInstanceStats=flushStaticInstances();
 // Most architectural details and furniture share the same cube geometry. Batch
 // opaque boxes by material so they render in a handful of draw calls while
 // keeping transparent panes separate for correct depth sorting.
-const furnitureObjectCount=furniture.children.length,utilityObjectCount=utilityFixtures.children.length,terraceObjectCount=terraceFurniture.children.length;
+const furnitureObjectCount=furniture.children.length,utilityObjectCount=utilityFixtures.userData.objectCount,terraceObjectCount=terraceFurniture.children.length;
 function batchStaticBoxes(root=model){
  root.updateMatrixWorld(true);
  const boxes=[];root.traverse(object=>{if(object.isMesh&&!object.isInstancedMesh&&!object.userData.dynamicFurniture&&object.geometry===unitBoxGeometry&&!object.material.transparent)boxes.push(object);});

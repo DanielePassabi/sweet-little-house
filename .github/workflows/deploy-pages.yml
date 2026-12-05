@@ -68,6 +68,8 @@ jobs:
           node --check dist/wine-cabinet.js
           node --check dist/wine-cabinet-layout.js
           node --check dist/floor-layout.js
+          node --check dist/utility-layout.js
+          node --check dist/utility.js
           node --check dist/lighting-performance.js
           node --check dist/material-details.js
           node --check dist/solar.js
@@ -102,6 +104,7 @@ jobs:
           node tests/sanitary.mjs
           node tests/wine-cabinet.mjs
           node tests/floor-layout.mjs
+          node tests/utility.mjs
           node tests/solar.mjs
           node tests/wall-joints.mjs
 

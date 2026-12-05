@@ -5,20 +5,19 @@ import {room3Colliders} from './room3-layout.js?v=20261117-1';
 import {sanitaryColliders} from './sanitary-layout.js?v=20261016-4';
 import {wineCabinetCollider} from './wine-cabinet-layout.js?v=20261016-5';
 import {shoeCabinetCollider,shoeCabinetOpenCollider} from './entryway-layout.js?v=20261028-4';
+import {utilityColliders} from './utility-layout.js?v=20261205-1';
 import {bedroomColliders} from './bedroom-layout.js';
 import {DEFAULT_EYE_HEIGHT} from './movement.js';
 import {canStand,point,insidePolygon} from './model.js';
 
 
-const rect=(minX,maxX,minZ,maxZ)=>({minX,maxX,minZ,maxZ});
 const circle=(x,z,r)=>({x,z,r,minX:x-r,maxX:x+r,minZ:z-r,maxZ:z+r});
 // Retain full solid fixtures; split seats/tables and use round pot/stool footprints.
 export const furnitureColliders=[
  mediaCollider,
  wineCabinetCollider,
  shoeCabinetCollider,
- {minX:.86,maxX:1.62,minZ:8.56,maxZ:9.10},
- {minX:1.70,maxX:2.45,minZ:8.56,maxZ:9.26},
+ ...utilityColliders,
  {minX:-.08,maxX:2.60,minZ:14.05,maxZ:14.88},
  // Shower glass leaves slide toward the ends; the central entrance stays open.
  {minX:.754,maxX:.827,minZ:3.1704,maxZ:3.7604},
@@ -34,7 +33,6 @@ furnitureColliders.push(circle(1.275,12.25,.425));
 for(const z of [11.76,12.74])furnitureColliders.push(circle(1.275,z,.275));
 furnitureColliders.push(circle(.18,10.83,.24));
 furnitureColliders.push(...room3Colliders);
-furnitureColliders.push(rect(.11,.69,8.565,8.815));
 furnitureColliders.push(...sanitaryColliders);
 export function intersects(c,x,z,r){
  if(x+r<c.minX||x-r>c.maxX||z+r<c.minZ||z-r>c.maxZ)return false;
