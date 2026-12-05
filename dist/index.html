@@ -8,7 +8,7 @@
  <link rel="stylesheet" href="./style.css?v=20261201-1">
  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;450;500;550;600;650;700&amp;family=Manrope:wght@400;500;600;650;700;750&amp;display=swap" media="print" onload="this.media='all'">
  <script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/controls/OrbitControls.js":"./vendor/OrbitControls.js"}}</script>
- <link rel="modulepreload" href="./app.js?v=20261201-1">
+ <link rel="modulepreload" href="./app.js?v=20261205-1">
  <noscript><style>#startup-status,.startup-track{display:none}</style></noscript>
 </head>
 <body class="is-starting">
@@ -109,7 +109,7 @@
   try{
    // Give the cover a paint before the cached module starts building the house.
    await nextPaint();await nextPaint();
-   const {firstFrameReady}=await import('./app.js?v=20261201-1');
+   const {firstFrameReady}=await import('./app.js?v=20261205-1');
    status.textContent='Preparazione della vista 3D…';
    await firstFrameReady;
    await nextPaint();

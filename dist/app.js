@@ -143,7 +143,16 @@ const terraceFloor=polygonMesh(rooms.find(r=>r.id==='terrace').polygon,new THREE
 const parquetTexture=makeParquetTexture();
 const parquetMaterial=new THREE.MeshStandardMaterial({color:'#fff4df',map:parquetTexture,bumpMap:parquetTexture,bumpScale:.006,roughness:.72});
 // Finishes include the bedroom access recess beside Bath 2.
-for(const polygon of parquetPolygons)floorObjects.push(polygonMesh(polygon,parquetMaterial,.006));
+for(const [index,polygon] of parquetPolygons.entries()){
+ const mesh=polygonMesh(polygon,parquetMaterial,.006);
+ if(['room3','bedroom'].includes(parquetRoomIds[index])){
+  // Turn planks and their bump detail by 90 degrees, preserving the metric scale.
+  const uv=mesh.geometry.attributes.uv;
+  for(let i=0;i<uv.count;i++)uv.setXY(i,-uv.getY(i),uv.getX(i));
+  uv.needsUpdate=true;
+ }
+ floorObjects.push(mesh);
+}
 for(const [material,layer] of [[terraceFloor.material,1],[parquetMaterial,2]]){material.polygonOffset=true;material.polygonOffsetFactor=-layer;material.polygonOffsetUnits=-layer;}
 const base=polygonMesh(footprint,new THREE.MeshStandardMaterial({color:'#a7b1b7',roughness:1}),-.16);
 const unitBoxGeometry=new THREE.BoxGeometry(1,1,1);
