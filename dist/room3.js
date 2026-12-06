@@ -3,7 +3,7 @@ import {room3Desk as desk,room3Monitor as monitor,room3Laptop as laptop,room3Cha
 
 import {cushionGeometry} from './cushion-geometry.js';
 import {createFramedPrint} from './framed-print.js';
-import {windowLayout} from './windows.js?v=20261101-1';
+import {windowLayout} from './windows.js?v=20261206-1';
 
 export function createRoom3Picture(parent,doorFinish,photoTexture){
  const opening=windowLayout.find(w=>w.roomId==='room3');

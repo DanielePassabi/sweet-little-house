@@ -9,6 +9,10 @@ const scene=new THREE.Scene(),events=[],system=createWindows(scene,{onStateChang
 freezeStaticTransforms(scene);
 const advance=(occupants=[])=>{for(let i=0;i<70;i++)system.update(1/60,occupants);};
 assert.equal(system.state.length,6);
+assert.deepEqual(system.windows.map(w=>w.leaves.length),[2,2,2,1,1,2],'Only Bath 1 and the narrow kitchen window have a single sash');
+const kitchenWindow=system.windows.find(w=>w.layout.name==='Finestra Zona giorno cucina');
+assert.ok(windowLeafPose(kitchenWindow.layout,0,0).width>.70,'Kitchen sash spans the whole window instead of two small leaves');
+assert.equal(kitchenWindow.root.getObjectsByProperty('name','white-window-handle').length,1,'Kitchen single sash has one handle');
 const ray=new THREE.Raycaster();
 for(const w of system.windows){
  const d=w.layout,height=d.sill+d.height/2,p=windowLeafPose(d,0,0);
@@ -22,9 +26,9 @@ for(const w of system.windows){
  assert.equal(system.pick(ray,[blocker]),null,'Walls and furniture occlude clicks');
  const before=w.leaves[0].matrixWorld.clone();system.toggle(d.id);advance();
  assert.equal(w.progress,1);assert.notDeepEqual(w.leaves[0].matrixWorld.elements,before.elements);
- for(let index=0;index<2;index++){
+ for(let index=0;index<w.leaves.length;index++){
   const pose=windowLeafPose(d,index,1);
-  assert.ok(pose.dx*inward.x+pose.dz*inward.z>.999,'Both leaves open inward');
+  assert.ok(pose.dx*inward.x+pose.dz*inward.z>.999,'Every leaf opens inward');
   assert.ok(windowTouches(d,1,pose.x+pose.dx*pose.width/2,pose.z+pose.dz*pose.width/2,.01),'Visitor collision follows the open leaf');
  }
  const openPane=w.leaves[0].getObjectByName('clear-window-glass');openPane.getWorldPosition(centre);
@@ -48,4 +52,4 @@ for(const w of system.windows){
 assert.equal(system.update(.1),false);assert.equal(system.update(NaN),false);assert.equal(system.update(-1),false);
 assert.throws(()=>system.toggle('missing'),RangeError);assert.ok(events.some(s=>s.obstructed));
 assert.deepEqual(windowLayout.map(w=>w.roomId),['room2','bedroom','living','living','bath1','room3']);
-console.log('PASS: six white double-leaf windows, inward swing, clear reveals, picking/occlusion, collision safety, low robot clearance and frozen/idle rendering.');
+console.log('PASS: six white windows, two single-leaf and four double-leaf, inward swing, clear reveals, picking/occlusion, collision safety, low robot clearance and frozen/idle rendering.');

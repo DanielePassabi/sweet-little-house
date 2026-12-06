@@ -6,6 +6,7 @@ import {sanitaryColliders} from './sanitary-layout.js?v=20261016-4';
 import {wineCabinetCollider} from './wine-cabinet-layout.js?v=20261016-5';
 import {shoeCabinetCollider,shoeCabinetOpenCollider} from './entryway-layout.js?v=20261028-4';
 import {utilityColliders} from './utility-layout.js?v=20261205-1';
+import {bath1ShowerCollider} from './bath1-shower-layout.js?v=20261205-1';
 import {bedroomColliders} from './bedroom-layout.js';
 import {DEFAULT_EYE_HEIGHT} from './movement.js';
 import {canStand,point,insidePolygon} from './model.js';
@@ -19,9 +20,7 @@ export const furnitureColliders=[
  shoeCabinetCollider,
  ...utilityColliders,
  {minX:-.08,maxX:2.60,minZ:14.05,maxZ:14.88},
- // Shower glass leaves slide toward the ends; the central entrance stays open.
- {minX:.754,maxX:.827,minZ:3.1704,maxZ:3.7604},
- {minX:.754,maxX:.827,minZ:4.5204,maxZ:5.1104},
+ bath1ShowerCollider,
  {minX:1.12,maxX:2.32,minZ:4.58,maxZ:5.08},
  {minX:6.11,maxX:7.21,minZ:5.175,maxZ:5.675},
  {minX:5.70,maxX:6.62,minZ:7.00,maxZ:7.91},

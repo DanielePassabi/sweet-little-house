@@ -1,26 +1,27 @@
 import * as THREE from './vendor/three.module.js';
 import {walls,point,SCALE,footprint,insidePolygon,rooms} from './model.js';
 
-// Photo-inspired white rebated profiles, dark seals, two inward-opening leaves.
+// White rebated profiles and dark seals; single leaves in Bath 1 and the narrow kitchen window.
 export const windowLayout=walls.flatMap(w=>(w.open??[]).filter(o=>o.kind==='window').map(o=>{
  const [ax,az]=point(w.a),[bx,bz]=point(w.b),length=Math.hypot(bx-ax,bz-az),ux=(bx-ax)/length,uz=(bz-az)/length;
  const x=ax+ux*o.s/SCALE,z=az+uz*o.s/SCALE,width=(o.e-o.s)/SCALE;
  const mx=x+ux*width/2,mz=z+uz*width/2,side=insidePolygon(mx-uz*.5,mz+ux*.5,footprint)?1:-1;
  const room=rooms.find(r=>insidePolygon(mx-uz*.6*side,mz+ux*.6*side,r.polygon));
  return {x,z,ux,uz,width,side,sill:o.sill,height:o.h,wallThickness:w.t,roomId:room?.id,
-  jamb:.045,profile:.055,thickness:.044,duration:.9};
+  leafCount:room?.id==='bath1'||(room?.id==='living'&&width<1)?1:2,jamb:.045,profile:.055,thickness:.044,duration:.9};
 })).map((d,i)=>({...d,id:'window-'+(i+1),name:`Finestra ${rooms.find(r=>r.id===d.roomId)?.name??i+1}${d.roomId==='living'?(d.width<1?' cucina':' soggiorno'):''}`}));
 const eased=p=>p*p*(3-2*p);
 const visible=o=>{for(let p=o;p;p=p.parent)if(!p.visible)return false;return true;};
 export function windowLeafPose(d,index,progress){
- const direction=index===0?1:-1,angle=-d.side*direction*Math.PI/2*eased(progress);
- const hinge=index===0?d.jamb:d.width-d.jamb,depth=d.side*(d.wallThickness/2+.018);
+ // For a single leaf, the right jamb as seen from indoors depends on the wall side.
+ const direction=d.leafCount===1?-d.side:(index===0?1:-1),angle=-d.side*direction*Math.PI/2*eased(progress);
+ const hinge=direction===1?d.jamb:d.width-d.jamb,depth=d.side*(d.wallThickness/2+.018);
  const dx=direction*Math.cos(angle),dz=-direction*Math.sin(angle);
  return {x:d.x+d.ux*hinge-d.uz*depth,z:d.z+d.uz*hinge+d.ux*depth,
-  dx:d.ux*dx-d.uz*dz,dz:d.uz*dx+d.ux*dz,angle,width:(d.width-2*d.jamb-.006)/2};
+  dx:d.ux*dx-d.uz*dz,dz:d.uz*dx+d.ux*dz,angle,direction,hinge,width:(d.width-2*d.jamb-.006)/d.leafCount};
 }
 export function windowTouches(d,progress,x,z,r=.18){
- return [0,1].some(index=>{
+ return Array.from({length:d.leafCount},(_,index)=>index).some(index=>{
   const p=windowLeafPose(d,index,progress),dx=x-p.x,dz=z-p.z,u=dx*p.dx+dz*p.dz,v=-dx*p.dz+dz*p.dx;
   const du=u-Math.max(0,Math.min(p.width,u)),dv=Math.max(0,Math.abs(v)-d.thickness);
   return du*du+dv*dv<=r*r;
@@ -41,9 +42,9 @@ export function createWindows(parent,{onStateChange=()=>{}}={}){
   const outerDepth=d.side*(d.wallThickness/2-.035),pivotDepth=d.side*(d.wallThickness/2+.018);
   for(const x of [d.jamb/2,d.width-d.jamb/2])add(root,'white-window-jamb',d.jamb,d.height,.09,white,x,d.height/2,outerDepth);
   for(const y of [d.jamb/2,d.height-d.jamb/2])add(root,'white-window-head-sill',d.width,d.jamb,.09,white,d.width/2,y,outerDepth);
-  const leaves=[0,1].map(index=>{
-   const direction=index===0?1:-1,width=(d.width-2*d.jamb-.006)/2,height=d.height-2*d.jamb;
-   const leaf=new THREE.Group();leaf.name=index===0?'left-window-leaf':'right-window-leaf';leaf.position.set(index===0?d.jamb:d.width-d.jamb,0,pivotDepth);root.add(leaf);
+  const leaves=Array.from({length:d.leafCount},(_,index)=>{
+   const {direction,width,hinge}=windowLeafPose(d,index,0),height=d.height-2*d.jamb;
+   const leaf=new THREE.Group();leaf.name=d.leafCount===1?'single-right-hinged-window-leaf':(index===0?'left-window-leaf':'right-window-leaf');leaf.position.set(hinge,0,pivotDepth);root.add(leaf);
    const depth=d.side*d.thickness/2;
    for(const x of [d.profile/2,width-d.profile/2])add(leaf,'white-sash-stile',d.profile,height,d.thickness,white,direction*x,d.height/2,depth);
    for(const y of [d.jamb+d.profile/2,d.height-d.jamb-d.profile/2])add(leaf,'white-sash-rail',width,d.profile,d.thickness,white,direction*width/2,y,depth);

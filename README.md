@@ -296,3 +296,17 @@ Verifiche aggiunte in `tests/windows.mjs` e `tests/terrace-door.mjs`; aggiornati
 Distribuzione sulle due pareti laterali entrando dalla terrazza: impianto a sinistra, colonna lavatrice/asciugatrice e lavabo a destra. Guardando la parete della lavanderia, la colonna è a sinistra (verso il fondo), il lavabo a destra (verso la porta). Parete frontale libera e passaggio centrale sgombro.
 
 La foto fornita guida il mobile impianto bianco con fascia nera, il serbatoio cilindrico grigio sospeso, i tubi isolati neri, il piccolo vaso d’espansione, il circolatore e le valvole con manometro. Dimensioni e raccordi sono indicativi, senza ricostruire uno schema impiantistico. Geometria in `dist/utility.js`, disposizione e collisioni condivise in `dist/utility-layout.js`. `node tests/utility.mjs` verifica orientamento, ingombri, pareti libere, accessi e collisioni.
+
+
+### Bagno 1: finestra singola e doccia walk-in — 5 dicembre 2026
+
+Guardando la finestra dall’interno del bagno, l’anta unica ha la maniglia a sinistra e le cerniere a destra: apre verso l’interno a 90°, parallela alla parete destra. Le finestre delle camere e quella larga del soggiorno conservano le due ante.
+
+La proposta walk-in ha un solo vetro fisso di circa **100 × 200 cm** sul lato sinistro e un ingresso aperto di circa **92 cm** sul lato destro, libero per il movimento della finestra. Eliminati i pannelli scorrevoli e i binari; il vetro è fissato alla parete sinistra e stabilizzato con un braccio ancorato fuori dal vano finestra. Soffione e miscelatore sono sulla parete sinistra; lo scarico lineare è spostato verso la stessa parete. Destra e sinistra si riferiscono sempre alla vista verso la finestra.
+
+Geometria in `dist/bath1-shower.js`, quote e collisioni in `dist/bath1-shower-layout.js`. `tests/bath1-shower.mjs` controlla il verso dell’anta, il passaggio a finestra aperta e l’intero arco di apertura, inclusa la maniglia, rispetto a vetro, sostegno e rubinetteria. Le dimensioni del vetro e le distanze sono indicative per confrontare la soluzione: le misure effettive di serramento e piatto restano da confermare.
+
+
+### Finestra singola in cucina — 6 dicembre 2026
+
+Anche la finestra stretta della cucina, a sinistra guardando dall’interno la parete con le due finestre, ha una sola anta a tutta larghezza con maniglia unica. Apre verso l’interno con cerniera a destra, come quella del Bagno 1; la finestra più larga mantiene due ante. Il test delle finestre verifica entrambe le configurazioni, l’animazione, il movimento senza intersezioni con i muri, i clic e le collisioni con il visitatore.

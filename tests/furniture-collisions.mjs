@@ -46,7 +46,7 @@ for(const [x,z] of [[8.55,12.675],[8.55,13.275],[8.55,13.875],[7.8,13.93],[6.235
 for(const c of diningChairs)assert.ok(!kitchenColliders.some(k=>intersects(k,c.x,c.z,.29)),'Chairs must clear cabinets');
 console.log('PASS: U-shaped kitchen, oven column, unobstructed window, chair clearance and appliance access.');
 
-assert.ok(seen.has(key(.43,4.14)),'Shower interior reachable through central entrance');
-assert.equal(canWalk(.80,3.55),false,'Fixed shower glass blocks walking');
-assert.equal(canWalk(.80,4.14),true,'Central shower entrance remains clear');
+assert.ok(seen.has(key(.43,3.65)),'Shower interior reachable through right-side entrance');
+assert.equal(canWalk(.81,4.55),false,'Single fixed shower glass blocks walking');
+assert.equal(canWalk(.81,3.65),true,'Right-side walk-in entrance remains clear');
 console.log('PASS: shower glass collision and accessible central entry.');

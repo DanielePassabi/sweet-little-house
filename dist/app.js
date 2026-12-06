@@ -16,7 +16,8 @@ import {createKitchen} from './kitchen.js?v=20261130-1';
 import {createTelevisionVideo} from './television-video.js?v=20261014-2';
 import {createInteriorLighting,createCeiling,createWallPaint,smartFixtures} from './interior-lighting.js?v=20261128-4';
 import {createDoors} from './doors.js?v=20261101-1';
-import {createWindows} from './windows.js?v=20261101-1';
+import {createWindows} from './windows.js?v=20261206-1';
+import {createBath1Shower} from './bath1-shower.js?v=20261205-1';
 import {hingedDoorLayout} from './hinged-doors.js';
 import {createBathroomTiles} from './bathroom-tiles.js?v=20261019-1';
 import {createRobotVacuum} from './robot-vacuum.js?v=20261101-1';
@@ -29,7 +30,7 @@ import {createEntryway} from './entryway.js?v=20261028-4';
 import {shoeCabinetOpenCollider} from './entryway-layout.js?v=20261028-4';
 import {television,gameControllers} from './media-layout.js?v=20261130-2';
 import {createSofa,createLivingRoomPicture} from './sofa.js?v=20261117-3';
-import {createRoom3,createRoom3Picture} from './room3.js?v=20261117-3';
+import {createRoom3,createRoom3Picture} from './room3.js?v=20261206-1';
 import {createBed} from './bed.js?v=20261114-3';
 import {createBedroomCabinets} from './bedroom-cabinets.js';
 import {createOriginalBed} from './original-bed.js?v=20261114-3';
@@ -38,7 +39,7 @@ import {createSanitaryFixtures} from './sanitary.js?v=20261016-4';
 import {createWineCabinet} from './wine-cabinet.js?v=20261016-5';
 import {createUtilityRoom} from './utility.js?v=20261205-1';
 import {sofaLayout,sofaPumpkins,sofaCoffeeTable} from './sofa-layout.js?v=20261012-1';
-import {canWalk,canWalkWithoutDoors,intersects,furnitureColliders,safeRoomPosition,setKitchenCollisionVariant,setBedroomCollisionVariant,setDoorCollisionTest,setShoeCabinetExtent} from './furniture-collisions.js?v=20261205-1';
+import {canWalk,canWalkWithoutDoors,intersects,furnitureColliders,safeRoomPosition,setKitchenCollisionVariant,setBedroomCollisionVariant,setDoorCollisionTest,setShoeCabinetExtent} from './furniture-collisions.js?v=20261205-2';
 import {applyMaterialDetails,applyKitchenMaterials} from './material-details.js?v=20261117-1';
 import {solarPosition,romeDate} from './solar.js?v=20260916-1';
 
@@ -324,32 +325,8 @@ const showerDrainMaterial=new THREE.MeshStandardMaterial({color:"#272d30",roughn
 const showerGlass=new THREE.MeshPhysicalMaterial({color:'#c7e3eb',transparent:true,opacity:.26,roughness:.08,metalness:.05,depthWrite:false});
 const tapGeometry=new THREE.CylinderGeometry(1,1,1,12);
 createSanitaryFixtures(bathroomFixtures,{ceramic:ceramicMaterial,seat:applianceWhite,metal:bathroomMetal});
-// Bath 1: 80 × 194 cm tray, fitted between the existing walls.
-const showerStart=3.1704,showerEnd=5.1104,showerCenter=(showerStart+showerEnd)/2;
-const showerBack=.012,showerFront=showerBack+.80;
-bathroomBox(.80,.045,1.94,ceramicMaterial,showerBack+.40,.0285,showerCenter);
-// Shallow perimeter lip and linear drain, all contained inside the tray footprint.
-bathroomBox(.022,.012,1.94,ceramicMaterial,showerFront-.011,.057,showerCenter);
-bathroomBox(.07,.003,.54,bathroomMetal,showerBack+.12,.052,showerCenter);
-for(let i=0;i<9;i++)bathroomBox(.048,.0015,.006,showerDrainMaterial,showerBack+.12,.054,showerCenter-.23+i*.0575);
-// Fixed end panels and sliding leaves shown open: 76 cm clear central entry.
-for(const side of [-1,1]){
- const panelZ=showerCenter+side*.675;
- bathroomBox(.008,1.98,.574,showerGlass,showerFront-.025,1.055,panelZ);
- bathroomBox(.008,1.94,.48,showerGlass,showerFront-.044,1.055,showerCenter+side*.632);
- bathroomBox(.020,2.03,.024,bathroomMetal,showerFront-.025,1.065,side<0?showerStart+.012:showerEnd-.012);
- const handleZ=showerCenter+side*.402;
- bathroomBox(.015,.25,.015,bathroomMetal,showerFront+.012,1.05,handleZ);
- for(const y of [.932,1.168])bathroomBox(.038,.014,.014,bathroomMetal,showerFront-.003,y,handleZ);
-}
-for(const y of [.067,2.075])bathroomBox(.055,.026,1.94,bathroomMetal,showerFront-.028,y,showerCenter);
-// Looking toward the window wall, its left side is toward increasing z.
-const showerTapZ=4.70;
-bathroomBox(.025,.18,.12,bathroomMetal,showerBack+.018,1.10,showerTapZ);
-queueStaticInstance(tapGeometry,bathroomMetal,showerBack+.067,1.59,showerTapZ,.014,1.02,.014);
-bathroomBox(.37,.022,.022,bathroomMetal,showerBack+.235,2.11,showerTapZ);
-queueStaticInstance(tapGeometry,bathroomMetal,showerBack+.40,2.08,showerTapZ,.115,.022,.115);
-queueStaticInstance(tapGeometry,showerDrainMaterial,showerBack+.40,2.067,showerTapZ,.106,.003,.106);
+// Bath 1: single fixed walk-in screen, right-side entry and left-wall fittings.
+createBath1Shower(bathroomFixtures,box,{ceramic:ceramicMaterial,metal:bathroomMetal,dark:showerDrainMaterial,glass:showerGlass});
 // Bath 1 reference vanity: 120 x 48 cm, opposite the sanitary fixtures.
 const vanityOak=new THREE.MeshStandardMaterial({color:'#ba925b',roughness:.7});
 const vanityDark=new THREE.MeshStandardMaterial({color:'#393c38',roughness:.86});
@@ -648,7 +625,7 @@ for(const state of windows.state){
  const button=document.createElement('button');button.type='button';button.dataset.window=state.id;
  button.onclick=()=>windows.toggle(state.id);windowButtons.set(state.id,button);$('#window-buttons').append(button);syncWindowControls(state);
 }
-$('#window-status').textContent='Clicca il vetro o il telaio per aprire e richiudere le due ante verso l’interno.';
+$('#window-status').textContent='Clicca il vetro o il telaio per aprire e richiudere la finestra verso l’interno.';
 setDoorCollisionTest((x,z,r,top)=>doors.blocksPoint(x,z,r)||windows.blocksPoint(x,z,r)||activeAppliances?.blocksPoint(x,z,r,top)||tvDrawers.blocksPoint(x,z,r,top));
 for(const door of doors.state)syncDoorControls(door);
 $('#door-status').textContent='Clicca una porta per aprirla o chiuderla. In Pianta gli archi indicano l’ingombro delle ante.';

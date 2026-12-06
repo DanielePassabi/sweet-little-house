@@ -60,6 +60,8 @@ jobs:
           node --check dist/terrace-door.js
           node --check dist/doors.js
           node --check dist/bathroom-tiles.js
+          node --check dist/bath1-shower.js
+          node --check dist/bath1-shower-layout.js
           node --check dist/robot-navigation.js
           node --check dist/robot-vacuum.js
           node --check dist/bed.js
@@ -99,6 +101,7 @@ jobs:
           node tests/terrace-door.mjs
           node tests/hinged-doors.mjs
           node tests/bathroom-tiles.mjs
+          node tests/bath1-shower.mjs
           node tests/robot-vacuum.mjs
           node tests/bed.mjs
           node tests/sanitary.mjs
