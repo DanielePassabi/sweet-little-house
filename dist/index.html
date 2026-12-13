@@ -8,7 +8,7 @@
  <link rel="stylesheet" href="./style.css?v=20261201-1">
  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;450;500;550;600;650;700&amp;family=Manrope:wght@400;500;600;650;700;750&amp;display=swap" media="print" onload="this.media='all'">
  <script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/controls/OrbitControls.js":"./vendor/OrbitControls.js"}}</script>
- <link rel="modulepreload" href="./app.js?v=20261206-1">
+ <link rel="modulepreload" href="./app.js?v=20261213-2">
  <noscript><style>#startup-status,.startup-track{display:none}</style></noscript>
 </head>
 <body class="is-starting">
@@ -62,7 +62,7 @@
    </details>
    <details class="panel-section">
     <summary>La camera matrimoniale</summary>
-    <div class="panel-content"><label class="field" for="bedroom-type">Configurazione<select id="bedroom-type"><option value="1">Tipo 1 · Armadio lineare</option><option value="2" selected>Tipo 2 · Armadio ad angolo</option></select></label><div id="bed-storage-controls"><p class="note">Clicca il letto per aprire o richiudere il contenitore.</p><div class="door-buttons"><button id="bed-lift" type="button" aria-pressed="false">Solleva il letto</button></div></div></div>
+    <div class="panel-content"><label class="field" for="bedroom-type">Configurazione<select id="bedroom-type"><option value="1">Tipo 1 · Armadio lineare</option><option value="2" selected>Tipo 2 · Armadio ad angolo</option></select></label><div id="bed-storage-controls"><p class="note">Clicca il letto per aprire o richiudere il contenitore.</p><div class="door-buttons"><button id="bed-lift" type="button" aria-pressed="false">Solleva il letto</button></div></div><div id="bedroom-bridge-controls" class="panel-subsection"><h2>Ante del ponte</h2><div class="door-buttons"><button type="button" data-bridge-door="1" aria-pressed="false">Apri anta 1</button><button type="button" data-bridge-door="2-3" aria-pressed="false">Apri ante centrali 2–3</button><button type="button" data-bridge-door="4" aria-pressed="false">Apri anta 4</button></div><p id="bridge-status" class="note" role="status"></p></div></div>
    </details>
    <details class="panel-section">
     <summary>Illuminazione</summary>
@@ -109,7 +109,7 @@
   try{
    // Give the cover a paint before the cached module starts building the house.
    await nextPaint();await nextPaint();
-   const {firstFrameReady}=await import('./app.js?v=20261206-1');
+   const {firstFrameReady}=await import('./app.js?v=20261213-2');
    status.textContent='Preparazione della vista 3D…';
    await firstFrameReady;
    await nextPaint();

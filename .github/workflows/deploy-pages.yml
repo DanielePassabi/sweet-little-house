@@ -65,6 +65,9 @@ jobs:
           node --check dist/robot-navigation.js
           node --check dist/robot-vacuum.js
           node --check dist/bed.js
+          node --check dist/bedroom-layout.js
+          node --check dist/bedroom-cabinets.js
+          node --check dist/bedroom-bridge.js
           node --check dist/sanitary.js
           node --check dist/sanitary-layout.js
           node --check dist/wine-cabinet.js
@@ -104,6 +107,7 @@ jobs:
           node tests/bath1-shower.mjs
           node tests/robot-vacuum.mjs
           node tests/bed.mjs
+          node tests/bedroom-bridge.mjs
           node tests/sanitary.mjs
           node tests/wine-cabinet.mjs
           node tests/floor-layout.mjs

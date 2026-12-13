@@ -4,27 +4,39 @@ import {point} from './model.js';
 const left=point([409,125])[0]+.075, right=point([712,125])[0]-.15;
 const top=point([409,125])[1]+.15, bottom=point([529,493])[1]-.05;
 const back=right-.008, start=top+.012, end=bottom-.008;
-const depth=.58, bridgeWidth=6*.45, corner=end-depth;
+const depth=.58, corner=end-depth;
 const rect=(minX,maxX,minZ,maxZ)=>({minX,maxX,minZ,maxZ});
-export const bridge={...rect(back-depth,back,start,start+bridgeWidth),doors:6,base:1.65,height:.90};
+// Reference composition: two exposed shelves, four bridge doors, then a tall corner.
+const bridgeWidths=[.60,.45,.45,.60],bridgeEnd=start+2.88;
+export const bridge={...rect(back-depth,back,bridgeEnd-bridgeWidths.reduce((sum,w)=>sum+w,0),bridgeEnd),doors:4,doorWidths:bridgeWidths,base:1.65,height:.90};
+export const bridgeShelves={...rect(bridge.minX,back,bridge.minZ-.50,bridge.minZ),base:bridge.base,levels:[bridge.base,bridge.base+.42],thickness:.025};
 export const wardrobe={
  side:rect(back-depth,back,bridge.maxZ,corner),
  corner:rect(back-depth,back,corner,end),
- return:rect(back-depth-1.10,back-depth,corner,end)
+ return:rect(back-depth-1.10,back-depth,corner,end),
+ // The end module continues the same straight run beyond the bathroom wall.
+ projecting:rect(back-depth-1.70,back-depth-1.10,corner,end)
 };
 export const shoeUnit=rect(left+.008,left+.308,start,start+1.25);
-export const bedside=rect(back-.48,back-.022,start+.105,start+.605);
+const nicheStart=start+.105,nicheEnd=bridge.maxZ-.025,bedsideWidth=.50;
+export const bedside=rect(back-.48,back-.022,nicheStart,nicheStart+bedsideWidth);
+export const rightBedside=rect(bedside.minX,bedside.maxX,nicheEnd-bedsideWidth,nicheEnd);
 export const bedLayout={
- headX:back-.024,centerZ:start+1.66,length:2.10,width:1.68,
+ headX:back-.024,centerZ:(nicheStart+nicheEnd)/2,length:2.10,width:1.68,
  mattressLength:2,mattressWidth:1.60
 };
 export const bedFootprint=rect(bedLayout.headX-bedLayout.length,bedLayout.headX,
  bedLayout.centerZ-bedLayout.width/2,bedLayout.centerZ+bedLayout.width/2);
-export const bedroomFloorColliders=[bedFootprint,shoeUnit,bedside,...Object.values(wardrobe)];
+// Shelves sit BEHIND the overhanging end, outside the bathroom's side wall.
+// They share the exposed end face, without recessing or deepening the wardrobe.
+const bathroomSide=point([529,493])[0]-.05;
+export const bedroomBookcase={...rect(wardrobe.projecting.minX,bathroomSide-.008,end,end+.28),height:2.55,bays:6};
+export const bedSurround={...rect(back-.018,back,bedside.minZ,bridge.maxZ),height:1.22};
+export const bedroomFloorColliders=[bedFootprint,shoeUnit,bedside,rightBedside,bedroomBookcase,...Object.values(wardrobe)];
 
 export const originalBedroom={wallX:left,nightstands:[1.96,4.14]};
 export const bedroomColliders={
  '1':[rect(4.34,6.35,2.12,3.98),rect(7.02,7.62,1.02,5.04),
   ...originalBedroom.nightstands.map(z=>rect(4.535,4.985,z-.225,z+.225))],
- '2':[...bedroomFloorColliders,bridge]
+ '2':[...bedroomFloorColliders,bridge,bridgeShelves]
 };

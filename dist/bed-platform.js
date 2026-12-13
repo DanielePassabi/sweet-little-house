@@ -1,5 +1,5 @@
 import * as THREE from './vendor/three.module.js';
-import {createBedLift} from './bed-lift.js';
+import {createBedLift} from './bed-lift.js?v=20261213-1';
 
 export function createLiftingPlatform(group,{part,board,start,end,deckY,hingeX,hingeY,socketY,timber}){
  const pivot=new THREE.Group(),deck=new THREE.Group();

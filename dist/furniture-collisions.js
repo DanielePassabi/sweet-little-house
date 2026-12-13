@@ -7,7 +7,7 @@ import {wineCabinetCollider} from './wine-cabinet-layout.js?v=20261016-5';
 import {shoeCabinetCollider,shoeCabinetOpenCollider} from './entryway-layout.js?v=20261028-4';
 import {utilityColliders} from './utility-layout.js?v=20261205-1';
 import {bath1ShowerCollider} from './bath1-shower-layout.js?v=20261205-1';
-import {bedroomColliders} from './bedroom-layout.js';
+import {bedroomColliders} from './bedroom-layout.js?v=20261213-2';
 import {DEFAULT_EYE_HEIGHT} from './movement.js';
 import {canStand,point,insidePolygon} from './model.js';
 

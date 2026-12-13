@@ -8,6 +8,7 @@ export function createBedLift(bed,applyPose){
  let progress=0,target=0;
  return {
   get open(){return progress===1;},
+  get closed(){return progress===0&&target===0;},
   get targetOpen(){return target===1;},
   toggle(){target=1-target;},
   update(dt){
