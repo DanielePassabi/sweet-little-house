@@ -15,7 +15,9 @@ export const smartFixtures=[
  {id:'bath2',label:'Bagno 2',room:'bath2',x:6.66,z:6.55,intensity:10}
 ].map(fixture=>({...fixture,size:.30,smart:true}));
 export const ceilingLayout=[...smartFixtures,
- {id:'utility',room:'utility',x:1.28,z:9.50,size:.32,intensity:9}
+ {id:'utility',room:'utility',x:1.28,z:9.50,size:.32,intensity:9},
+ // Approximate ceiling cable visible in Soggiorno (2). Ordinary master switch.
+ {id:'entry',room:'living',x:8.60,z:11.62,size:.22,intensity:6}
 ];
 const defaults={on:true,brightness:100,mode:'white',kelvin:3000,color:'#ff9966'};
 
@@ -126,7 +128,7 @@ export function createInteriorLighting(scene){
   const light=new THREE.SpotLight(0xffffff,layout.intensity,7,Math.PI*.38,.62,2);
   light.name=layout.id;light.position.set(layout.x,HEIGHT-.075,layout.z);light.target.position.set(layout.x,0,layout.z);
   // Use smaller shadow maps for the nearby kitchen and dining fixtures.
-  const resolution=layout.id.startsWith('kitchen-')?768:1024;
+  const resolution=layout.id.startsWith('kitchen-')||layout.id==='entry'?768:1024;
   light.castShadow=true;light.shadow.mapSize.set(resolution,resolution);
   // Sun/view changes must not rebuild unchanged indoor shadow maps.
   light.shadow.autoUpdate=false;light.shadow.needsUpdate=true;

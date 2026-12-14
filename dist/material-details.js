@@ -1,5 +1,29 @@
 import * as THREE from './vendor/three.module.js';
 
+// Fine painted plaster like the surface around the entry switches. Use metric
+// coordinates so the finish continues over every subdivision of a wall.
+export function finishPlaster(geometry,material){
+ const {position,normal}=geometry.attributes;
+ const uv=new THREE.BufferAttribute(new Float32Array(position.count*2),2);
+ for(let i=0;i<position.count;i++){
+  const u=Math.abs(normal.getX(i))>.5?position.getZ(i):position.getX(i);
+  const v=Math.abs(normal.getY(i))>.5?position.getZ(i):position.getY(i);
+  uv.setXY(i,u,v);
+ }
+ geometry.setAttribute('uv',uv);
+ let seed=625;
+ const size=256,data=Uint8Array.from({length:size*size},()=>{
+  seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+  return seed>>>24;
+ });
+ const grain=new THREE.DataTexture(data,size,size,THREE.RedFormat);
+ grain.wrapS=grain.wrapT=THREE.RepeatWrapping;grain.repeat.set(2,2);
+ grain.minFilter=THREE.LinearMipmapLinearFilter;grain.magFilter=THREE.LinearFilter;
+ grain.generateMipmaps=true;grain.needsUpdate=true;
+ material.bumpMap=grain;material.bumpScale=.00018;
+ return material;
+}
+
 // Small shared procedural maps; no extra meshes, draw calls or external assets.
 export function applyMaterialDetails(materials,renderer){
  let seed=512;const random=()=>{seed=(1664525*seed+1013904223)>>>0;return seed/4294967296;};

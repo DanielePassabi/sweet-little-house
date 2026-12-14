@@ -9,7 +9,7 @@ const wallPaint=new THREE.MeshStandardMaterial({color:'#f6f5ef',roughness:.91});
 const scene=new THREE.Scene(),system=createInteriorLighting(scene),roof=createCeiling();
 assert.equal(smartFixtures.length,9);
 assert.equal(new Set(smartFixtures.map(f=>f.id)).size,9);
-const living=ceilingLayout.filter(f=>f.room==='living');
+const living=smartFixtures.filter(f=>f.room==='living');
 assert.deepEqual(living.map(f=>f.id),['living-lounge','kitchen-table','kitchen-center']);
 assert.ok(living.every(f=>f.smart&&f.size===.30&&f.intensity===13));
 assert.equal(ceilingLayout.filter(f=>f.room==='hall').length,1);
@@ -32,7 +32,10 @@ for(const mesh of system.group.children.filter(o=>o.isInstancedMesh)){
   assert.ok(!bounds.intersectsBox(solid),`Hall ${mesh.name} clears all partitions`);
  }
 }
-assert.equal(system.lights.length,10);
+assert.equal(system.lights.length,11);
+const entry=system.lights.find(l=>l.name==='entry');
+assert.ok(entry.position.x>8&&entry.position.z>11&&entry.position.z<12.2);
+assert.equal(entry.shadow.mapSize.x,768);
 assert.ok(system.lights.reduce((sum,l)=>sum+l.shadow.mapSize.x*l.shadow.mapSize.y,0)<=10*1024*1024,'Indoor shadow maps stay within the texel budget');
 assert.equal(system.group.children.filter(o=>o.isInstancedMesh).length,3,'Frame, diffuser and backlight are instanced');
 assert.ok(system.lights.every(l=>!l.shadow.autoUpdate&&l.shadow.needsUpdate),'Indoor shadows are rendered once');
@@ -57,6 +60,7 @@ for(const light of system.lights){
 system.setLamp('all',{mode:'rgb',color:'#ea2863',brightness:40});
 const ordinary=system.lights.find(l=>l.name==='utility');
 assert.equal(ordinary.intensity,ordinary.userData.onIntensity);
+assert.equal(entry.intensity,entry.userData.onIntensity);
 for(const fixture of smartFixtures){
  const light=system.lights.find(l=>l.name===fixture.id);
  assert.equal(light.color.getHexString(),'ea2863');assert.equal(light.intensity,fixture.intensity*.4);

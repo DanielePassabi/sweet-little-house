@@ -18,6 +18,28 @@ Il sito è pubblicato su GitHub Pages all'indirizzo https://danielepassabi.githu
 - Pianta: vista dall’alto, rotella per zoom. Selezione ambiente dalla lista.
 - **Visita** apre direttamente la stanza selezionata. Usa WASD o le frecce per camminare (1,5 m/s), Shift per correre (3 m/s), Spazio per saltare e il mouse per guardarti intorno. Se il browser lascia libero il puntatore, trascina nella scena. Su touch la leva a sinistra regola direzione e velocità, l’altro dito controlla la visuale. A destra trovi Salta e Corri. Esc o il cambio di finestra mettono in pausa. **Riprendi la visita** riattiva i comandi dalla stessa posizione.
 - Righello: selezionare due punti del pavimento in panoramica o pianta.
+- Apri **Impostazioni → Prese e interruttori** e attiva **Evidenzia nella scena**, oppure premi **P**. Un clic destro sul pavimento o sull’etichetta di una stanza apre la sezione per quell’ambiente. Il trascinamento con il tasto destro continua a spostare la panoramica.
+
+## Punti elettrici, scaldasalviette e finiture del 14 dicembre 2026
+
+Nelle impostazioni puoi scegliere un ambiente e filtrare i 28 gruppi di placche. Ogni colore indica un tipo di punto elettrico. I numeri con un bordo a più colori indicano gruppi misti. Premi di nuovo il filtro attivo per mostrare tutte le categorie.
+
+| Filtro | Colore | Placche nel modello |
+| --- | --- | --- |
+| Punti presa | Arancione | 24 |
+| Interruttori | Blu | 14 |
+| Placche cieche | Viola | 9 |
+| Altri punti | Verde acqua | 8, di cui un videocitofono e sette connettori da identificare |
+
+Seleziona un numero nella scena o una voce in **Gruppo** per vedere le quote stimate e la foto o il fotogramma di riferimento. **In pianta** centra il gruppo dall’alto. **Da vicino** mette in pausa la visita davanti alla parete e contorna le singole placche, anche dietro ai mobili. **Riprendi la visita** riattiva il movimento. Puoi nascondere le impostazioni e lasciare visibili i colori. Deseleziona **Evidenzia nella scena** per togliere i riferimenti. Le placche 3D restano nella casa.
+
+Le 16 foto e il video dell’11 dicembre documentano sette ambienti. La ricostruzione rappresenta 55 posizioni. Una placca può contenere più moduli. Le scatole aperte del disimpegno, visibili all’inizio del video, sono raffigurate con placche cieche. Il materiale non consente di censire terrazza e locale tecnico. Le posizioni, le altezze e l’aspetto dei moduli sono stime visive da controllare sul posto. Nessuna foto o ripresa è inclusa nel sito.
+
+In **Visita**, scegli **Bagno 1** o **Bagno 2** per vedere lo scaldasalviette centrato sul bidet. Per entrambi ho ipotizzato un modello bianco satinato da 46 × 106 cm con il bordo inferiore a 104 cm dal pavimento. Gli asciugamani sono verde salvia nel primo bagno e terracotta nel secondo. Il test `node tests/towel-warmers.mjs` controlla l’allineamento, l’appoggio sul rivestimento e gli ingombri rispetto a sanitari e placche.
+
+In `dist/electrical-layout.js` ogni gruppo è vincolato a una faccia di una parete esistente. Le quote delle placche e gli scostamenti laterali sono in centimetri. Cambiare arredi lascia fissi i punti. `dist/electrical.js` disegna i particolari in due gruppi di istanze e `dist/electrical-menu.js` gestisce filtri e inquadrature. `node tests/electrical.mjs` controlla appoggi, aperture, posizioni di osservazione e varianti degli arredi.
+
+Le nuove finiture comprendono rovere con nodi e venature, gres più caldo, intonaco fine, rivestimento del Bagno 2 e rilievo orizzontale sulla parete finestrata del Bagno 1. L’ingresso ha portoncino grafite, maniglia satinata e una piccola plafoniera stimata dal cavo in Soggiorno (2). Segue il comando generale delle luci interne. Restano invariate le nove plafoniere regolabili, le dimensioni delle stanze, le aperture e le collisioni.
 
 ## Riferimenti e approssimazioni
 

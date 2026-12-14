@@ -5,10 +5,10 @@
  <title>Sweet Little House · La tua casa in 3D</title>
  <meta name="description" content="Esplora il modello in scala della tua casa: ambienti arredati, materiali e giardino.">
  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23203140'/%3E%3Cpath d='M7 15L16 7l9 8v11h-7v-8h-4v8H7z' fill='%23e9f0ed'/%3E%3C/svg%3E">
- <link rel="stylesheet" href="./style.css?v=20261201-1">
+ <link rel="stylesheet" href="./style.css?v=20261214-2">
  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;450;500;550;600;650;700&amp;family=Manrope:wght@400;500;600;650;700;750&amp;display=swap" media="print" onload="this.media='all'">
  <script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/controls/OrbitControls.js":"./vendor/OrbitControls.js"}}</script>
- <link rel="modulepreload" href="./app.js?v=20261213-2">
+ <link rel="modulepreload" href="./app.js?v=20261214-2">
  <noscript><style>#startup-status,.startup-track{display:none}</style></noscript>
 </head>
 <body class="is-starting">
@@ -32,6 +32,7 @@
    <div id="scene"></div>
    <nav class="view-tabs" aria-label="Tipo di vista"><button data-view="orbit" class="active" aria-pressed="true">◈ <span>Panoramica</span></button><button data-view="plan" aria-pressed="false">▦ <span>Pianta</span></button><button data-view="walk" aria-pressed="false">↟ <span>Visita</span></button></nav>
    <div class="viewer-tools"><button id="reset" title="Ripristina la vista" aria-label="Ripristina la vista">↺</button><button id="measure" title="Misura sul pavimento" aria-label="Misura sul pavimento" aria-pressed="false">↔</button></div>
+   <div id="power-markers" role="group" aria-label="Gruppi di placche nella scena" hidden></div>
    <div id="labels" role="group" aria-label="Inquadra un ambiente"></div>
    <div id="performance-overlay" hidden aria-label="Prestazioni della scena"><strong>Prestazioni</strong><div id="performance-values"></div></div>
    <div id="crosshair" hidden>+</div>
@@ -50,6 +51,30 @@
    <details class="panel-section">
     <summary>Esplora gli ambienti</summary>
     <div class="panel-content"><div id="room-list"></div></div>
+   </details>
+   <details id="power-menu" class="panel-section">
+    <summary>Prese e interruttori</summary>
+    <div class="panel-content">
+     <label class="field">Evidenzia nella scena<input id="power-toggle" type="checkbox" aria-controls="power-markers" aria-keyshortcuts="P"></label>
+     <label class="field">Ambiente<select id="power-room"><option value="">Tutta la casa</option></select></label>
+     <div class="power-filters" role="group" aria-label="Filtra per tipo. Premi di nuovo per mostrare tutti i tipi.">
+      <button type="button" data-kind="power" aria-pressed="false">Punti presa</button>
+      <button type="button" data-kind="control" aria-pressed="false">Interruttori</button>
+      <button type="button" data-kind="blank" aria-pressed="false">Placche cieche</button>
+      <button type="button" data-kind="other" aria-pressed="false">Altri punti</button>
+     </div>
+     <label class="field">Gruppo<select id="power-group"></select></label>
+     <p id="power-info" class="note" role="status"></p>
+     <div id="power-detail" hidden>
+      <div id="power-devices"></div>
+      <p class="note" id="power-source"></p>
+      <div class="door-buttons">
+       <button id="power-plan" type="button">In pianta</button>
+       <button id="power-visit" type="button">Da vicino</button>
+      </div>
+     </div>
+     <button id="power-show" type="button">Mostra nella scena</button>
+    </div>
    </details>
    <details class="panel-section kitchen-settings">
     <summary>La cucina</summary>
@@ -109,7 +134,7 @@
   try{
    // Give the cover a paint before the cached module starts building the house.
    await nextPaint();await nextPaint();
-   const {firstFrameReady}=await import('./app.js?v=20261213-2');
+   const {firstFrameReady}=await import('./app.js?v=20261214-2');
    status.textContent='Preparazione della vista 3D…';
    await firstFrameReady;
    await nextPaint();

@@ -4,7 +4,7 @@ import * as THREE from '../dist/vendor/three.module.js';
 import {createKitchen} from '../dist/kitchen.js';
 import {kitchenVariants,getKitchenVariant,getDiningConfiguration} from '../dist/kitchen-variants.js';
 import {createDiningSet} from '../dist/dining.js';
-import {createInteriorLighting} from '../dist/interior-lighting.js';
+import {ceilingLayout,createInteriorLighting} from '../dist/interior-lighting.js';
 import {canWalk,setKitchenCollisionVariant,furnitureColliders,intersects,safeRoomPosition} from '../dist/furniture-collisions.js';
 import {canStand,rooms,walls,point} from '../dist/model.js';
 
@@ -211,7 +211,7 @@ close(pendantSource.position.y,fourth.pendant.bottom-.012,'Pendant light shines 
 assert.ok(source.position.equals(ceilingPosition),'Kitchen Govee stays on the ceiling');
 lighting.setLamp('kitchen-center',{mode:'rgb',color:'#0088ee',brightness:50});
 assert.equal(source.color.getHexString(),'0088ee');assert.equal(pendantSource.intensity,3.6);
-assert.equal(frames.count,10,'All ceiling fixtures coexist with the Bergamin pendant');
+assert.equal(frames.count,ceilingLayout.length,'All ceiling fixtures coexist with the Bergamin pendant');
 lighting.setFixturesVisible(false);assert.equal(pendant.visible,false);assert.ok(source.intensity>0);
 lighting.setEnabled(false);assert.equal(source.intensity,0);assert.equal(pendantSource.intensity,0);
 lighting.setKitchenPendant(null);assert.ok(source.position.equals(ceilingPosition));
