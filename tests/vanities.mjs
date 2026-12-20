@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import * as THREE from '../dist/vendor/three.module.js';
 import {vanities,vanityColliders} from '../dist/vanity-layout.js';
 import {createVanities} from '../dist/vanities.js';
+import {createSanitarySteel} from '../dist/sanitary.js';
+import {freezeStaticTransforms} from '../dist/render-state.js';
 import {bath1Shower} from '../dist/bath1-shower-layout.js';
 import {canWalk,intersects} from '../dist/furniture-collisions.js';
 import {canStand} from '../dist/model.js';
@@ -10,7 +12,8 @@ const scene=new THREE.Scene(),cube=new THREE.BoxGeometry(1,1,1),material=new THR
 const box=(w,h,d,m,x,y,z,parent)=>{
  const part=new THREE.Mesh(cube,m);parent.add(part);part.position.set(x,y,z);part.scale.set(w,h,d);return part;
 };
-const {lights,fabricMaterials,setBath1Type}=createVanities(scene,box,{ceramic:material,metal:material});
+const metal=createSanitarySteel();
+const {lights,fabricMaterials,setBath1Type,wallDoor}=createVanities(scene,box,{ceramic:material,metal});
 scene.updateMatrixWorld(true);
 const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-6,`${a} != ${b}`);
 const bounds=o=>new THREE.Box3().setFromObject(o,true),size=o=>bounds(o).getSize(new THREE.Vector3());
@@ -33,7 +36,10 @@ for(const [i,v] of vanities.entries()){
   assert.ok(!canWalk(p.x,p.z,.01));
   assert.ok(bounds(drawer).min.y>.14);
  }
- assert.equal(parts('cubby-back').length,i?3:1);
+ assert.equal(parts('cubby-back').length,i?2:1);
+ for(const name of ['tap-foot','tap-column','tap-spout','tap-outlet','tap-lever','basin-drain']){
+  assert.equal(root.getObjectByName(name).material,metal,'Both basins use the same stainless steel hardware');
+ }
  assert.equal(parts('towel-rail').length,1);
  assert.equal(parts('towel-post').length,2);
  const bar=root.getObjectByName('towel-rail'),cloth=root.getObjectByName('vanity-hand-towel');
@@ -72,6 +78,7 @@ for(const front of first.children.filter(o=>o.name==='vanity-front')){
 }
 const cubby=first.children.filter(o=>o.name.startsWith('cubby-'));
 assert.equal(cubby.length,5);
+assert.ok(cubby.every(p=>p.material.color.getHexString()==='1c1c1d'),'The definitive black variant is the default');
 const otherFinishes=new Map();
 scene.traverse(o=>{if(o.isMesh&&!cubby.includes(o))otherFinishes.set(o,o.material.color.getHex());});
 for(const [type,hex] of [['1','374d43'],['2','1c1c1d'],['1','374d43']]){
@@ -90,10 +97,11 @@ assert.ok(dark>pixels.length/4*.95&&pale>0,'Black dominates the fine white veini
 const counter=second.getObjectByName('floating-counter').material;
 assert.equal(counter.map.name,'walnut-grain');assert.equal(counter.map,counter.bumpMap);
 const mocha=second.getObjectByName('vanity-front').material;
-assert.equal(second.getObjectByName('tall-mocha-door').material,mocha);
+const door=scene.getObjectByName('tall-mocha-door');
+assert.equal(door.material,mocha);
 assert.equal(mocha.color.getHexString(),'6f4e34');
 for(const part of second.children){
- if(['vanity-body','vanity-front','mocha-top','tall-mocha-door'].includes(part.name)||
+ if(['vanity-body','vanity-front','mocha-top'].includes(part.name)||
   (part.name.startsWith('cubby-')&&part.position.y>1.53&&part.position.x<0)){
   assert.equal(part.material,mocha,part.name+' uses the specified chocolate brown');
  }
@@ -103,7 +111,36 @@ close(size(rim).x,.85);close(size(rim).z,.455);
 close(size(first.getObjectByName('shallow-top')).z,.363);
 close(size(second.getObjectByName('floating-counter')).x,1.20);
 close(bounds(vessel).min.y,bounds(second.getObjectByName('floating-counter')).max.y);
-close(size(second.getObjectByName('tall-cabinet')).y,1.20);
+const back=second.getObjectByName('tall-back'),shelves=second.children.filter(o=>o.name==='tall-shelf');
+close(size(back).y,1.20);close(size(back).x,.35);assert.equal(shelves.length,5);
+assert.equal(second.getObjectByName('tall-cabinet'),undefined);
+const {x,z}=vanities[1];
+const closed=bounds(door);
+close(closed.max.z-z,.22);
+const surfaces=[];scene.traverse(o=>{if(o.isMesh)surfaces.push(o);});
+for(let i=0;i<4;i++){
+ const y=(shelves[i].position.y+shelves[i+1].position.y)/2;
+ const across=new THREE.Raycaster(new THREE.Vector3(x+.44,y,z+.12),new THREE.Vector3(1,0,0));
+ assert.equal(across.intersectObjects(surfaces,false)[0]?.object.name,'tall-right-side','All four shelves are open to the mirror and run behind the door');
+ const front=new THREE.Raycaster(new THREE.Vector3(x+.52,y,z+.45),new THREE.Vector3(0,0,-1));
+ assert.equal(front.intersectObjects(surfaces,false)[0]?.object.name,back.name);
+}
+freezeStaticTransforms(scene);
+const ray=new THREE.Raycaster(new THREE.Vector3(x+.695,1.55,z+.8),new THREE.Vector3(0,0,-1));
+assert.equal(wallDoor.pick(ray,surfaces)?.id,'bath2');
+wallDoor.toggle('bath2');
+const visitor={x:x+.68,z:z+.36,r:.04,top:1.75};
+for(let i=0;i<15;i++)wallDoor.update(.1,[visitor]);
+assert.ok(wallDoor.state[0].obstructed,'Door pauses before the visitor');
+for(let i=0;i<15;i++)wallDoor.update(.1,[{...visitor,top:.15}]);
+assert.ok(wallDoor.state[0].open);
+assert.equal(ray.intersectObjects(surfaces,false)[0].object.name,back.name);
+const open=bounds(door),mid=open.getCenter(new THREE.Vector3());
+assert.ok(open.max.z>closed.max.z+.22&&open.max.x<=closed.max.x+.00001);
+assert.ok(wallDoor.blocksPoint(mid.x,mid.z,.01,1.7)&&!wallDoor.blocksPoint(mid.x,mid.z,.01,.15));
+wallDoor.toggle('bath2');
+for(let i=0;i<15;i++)wallDoor.update(.1);
+close(bounds(door).min.x,closed.min.x);close(bounds(door).max.z,closed.max.z);
 for(const [i,v] of vanities.entries()){
  const ray=new THREE.Raycaster(new THREE.Vector3(v.x+.095,1.05,v.z+v.side*.265),new THREE.Vector3(0,-1,0));
  const hit=ray.intersectObject(scene.children[i],true)[0];

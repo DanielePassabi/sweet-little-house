@@ -8,7 +8,7 @@
  <link rel="stylesheet" href="./style.css?v=20261220-3">
  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;450;500;550;600;650;700&amp;family=Manrope:wght@400;500;600;650;700;750&amp;display=swap" media="print" onload="this.media='all'">
  <script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/controls/OrbitControls.js":"./vendor/OrbitControls.js"}}</script>
- <link rel="modulepreload" href="./app.js?v=20261220-3">
+ <link rel="modulepreload" href="./app.js?v=20261220-4">
  <noscript><style>#startup-status,.startup-track{display:none}</style></noscript>
 </head>
 <body class="is-starting">
@@ -98,11 +98,12 @@
     <summary>Bagno 1 · Finestrato</summary>
     <div class="panel-content">
      <label class="field" for="bath1-type">Vano a giorno
-      <select id="bath1-type">
-       <option value="1" selected>Tipo 1 · Verde bosco</option>
-       <option value="2">Tipo 2 · Nero opaco</option>
+      <select id="bath1-type" aria-describedby="bath1-note">
+       <option value="1">Tipo 1 · Verde bosco</option>
+       <option value="2" selected>Tipo 2 · Bergamin (definitiva)</option>
       </select>
      </label>
+     <p class="note" id="bath1-note">Il Tipo 2 ha il vano a giorno nero opaco.</p>
      <div class="door-buttons"><button id="bath1-focus" type="button">Inquadra il mobile</button></div>
     </div>
    </details>
@@ -158,7 +159,7 @@
   try{
    // Give the cover a paint before the cached module starts building the house.
    await nextPaint();await nextPaint();
-   const {firstFrameReady}=await import('./app.js?v=20261220-3');
+   const {firstFrameReady}=await import('./app.js?v=20261220-4');
    status.textContent='Preparazione della vista 3D…';
    await firstFrameReady;
    await nextPaint();

@@ -1,5 +1,6 @@
 import * as THREE from './vendor/three.module.js';
 import {towelGeometry} from './towel-warmers.js?v=20261220-2';
+import {createCabinetDoors,ease} from './cabinet-doors.js?v=20261220-2';
 import {vanities} from './vanity-layout.js?v=20261220-2';
 
 const matte=color=>new THREE.MeshStandardMaterial({color,roughness:.78});
@@ -77,8 +78,9 @@ function mirrorGlass(){
 }
 
 export function createVanities(parent,box,{ceramic,metal}){
- const stone=blackStone(),sand=matte('#d3c4aa'),bath1Cubby=matte(cubbyColors['1']),mocha=matte('#6F4E34');
+ const stone=blackStone(),sand=matte('#d3c4aa'),bath1Cubby=matte(cubbyColors['2']),mocha=matte('#6F4E34');
  const taupe=matte('#c4ac92'),counter=walnut(),nickel=matte('#393939');
+ let wallDoor;
  const fabricMaterials=[],cloth=towelGeometry({width:.27,radius:.014});
  const mirror=mirrorGlass(),led=new THREE.MeshBasicMaterial({color:'#fff8e4'}),lights=[];
  const cylinder=new THREE.CylinderGeometry(1,1,1,48);
@@ -96,11 +98,11 @@ export function createVanities(parent,box,{ceramic,metal}){
    const mesh=add(name,cylinder,m,x,y,z);mesh.scale.set(r,h,r);return mesh;
   }
   function tap(base,height){
-   round('tap-foot',.025,.008,nickel,0,base+.004,.061);
-   round('tap-column',.017,height,nickel,0,base+height/2,.061);
-   part('tap-spout',.032,.019,.157,nickel,0,base+height-.046,.154);
-   round('tap-outlet',.011,.012,nickel,0,base+height-.061,.22);
-   part('tap-lever',.024,.008,.077,nickel,0,base+height+.004,.086);
+   round('tap-foot',.025,.008,metal,0,base+.004,.061);
+   round('tap-column',.017,height,metal,0,base+height/2,.061);
+   part('tap-spout',.032,.019,.157,metal,0,base+height-.046,.154);
+   round('tap-outlet',.011,.012,metal,0,base+height-.061,.22);
+   part('tap-lever',.024,.008,.077,metal,0,base+height+.004,.086);
   }
   function cubby(x,y,w,h,m,bays=1){
    const t=.015;
@@ -177,7 +179,7 @@ export function createVanities(parent,box,{ceramic,metal}){
    part('mocha-top',w+b,.018,d,mocha,-b/2,.481,d/2);
    part('floating-counter',w+b,.074,.50,counter,-b/2,.662,.25);
    for(const x of [-.77,.27])part('counter-support',.025,.14,.08,nickel,x,.56,.05);
-   round('basin-waste',.023,.135,nickel,0,.556,.267);
+   round('basin-waste',.023,.135,metal,0,.556,.267);
    const profile=[[0,0],[.175,0],[.205,.008],[.229,.028],[.244,.055],[.25,.09],[.25,.138],[.24,.138],[.238,.09],[.225,.057],[.20,.037],[.16,.025],[0,.022]];
    add('speen-basin',new THREE.LatheGeometry(profile.map(p=>new THREE.Vector2(...p)),64),ceramic,0,.699,.267).scale.z=.76;
    round('basin-drain',.023,.006,metal,0,.724,.267);tap(.699,.29);
@@ -192,9 +194,25 @@ export function createVanities(parent,box,{ceramic,metal}){
    const halo=add('mirror-halo',haloGeo,new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,depthWrite:false}),0,cy,.002);
    ring.castShadow=halo.castShadow=false;lights.push(ring,halo);
    cubby(-.74,1.375,.22,.32,taupe);cubby(-.575,1.695,.25,.32,mocha);
-   cubby(.52,1.45,.12,1.20,taupe,4);
-   part('tall-cabinet',.23,1.20,.20,taupe,.695,1.45,.10);
-   part('tall-mocha-door',.228,1.197,.02,mocha,.695,1.45,.21);
+   // One 35 cm case. Four open bays face the mirror, with continuous
+   // shelves behind the chocolate door and no end panel on the left.
+   const x0=.46,x1=.81,base=.85,top=2.05,t=.015,depth=.20;
+   part('tall-back',x1-x0,top-base,t,taupe,(x0+x1)/2,(base+top)/2,t/2);
+   part('tall-right-side',t,top-base,depth-t,taupe,x1-t/2,(base+top)/2,(depth+t)/2);
+   for(let i=0;i<=4;i++){
+    const y=base+t/2+(top-base-t)*i/4;
+    part('tall-shelf',x1-x0-t,t,depth-t,taupe,(x0+x1-t)/2,y,(depth+t)/2);
+   }
+   // The hinge and sweep are in plan coordinates, just like the wardrobes.
+   const doorRoot=new THREE.Group(),pivot=new THREE.Group(),width=.228;
+   doorRoot.name='bath2-wall-hinge';parent.add(doorRoot);doorRoot.add(pivot);
+   const door=box(width,top-base-.003,.019,mocha,-width/2,(top+base)/2,-.0095,pivot);
+   door.name='tall-mocha-door';
+   const leaf={id:'bath2',group:'bath2',pivot,width,grip:0,sweep:width*Math.PI/2};
+   wallDoor=createCabinetDoors(doorRoot,[leaf],{base,top,pose:(_,progress)=>{
+    const angle=ease(progress)*Math.PI/2,c=Math.cos(angle),s=Math.sin(angle);
+    return {x:v.x+x1-.001,z:v.z+.22,angle,ux:-c,uz:s,nx:-s,nz:-c};
+   }});
   }
  }
  // A single shared material updates the back, sides and shelves after batching.
@@ -202,5 +220,5 @@ export function createVanities(parent,box,{ceramic,metal}){
   if(!Object.hasOwn(cubbyColors,type))throw new RangeError('Unknown Bath 1 type: '+type);
   bath1Cubby.color.set(cubbyColors[type]);
  }
- return {lights,finishes:[stone,sand,bath1Cubby,mocha,taupe,counter,nickel],fabricMaterials,setBath1Type};
+ return {lights,finishes:[stone,sand,bath1Cubby,mocha,taupe,counter,nickel],fabricMaterials,setBath1Type,wallDoor};
 }

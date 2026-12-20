@@ -1,11 +1,13 @@
 import assert from 'node:assert/strict';
 import * as THREE from '../dist/vendor/three.module.js';
-import {createSanitaryFixtures} from '../dist/sanitary.js';
+import {createSanitaryFixtures,createSanitarySteel} from '../dist/sanitary.js';
 import {sanitaryFixtures,sanitaryPoint,sanitaryColliders} from '../dist/sanitary-layout.js';
 import {point} from '../dist/model.js';
 import {canWalk,intersects} from '../dist/furniture-collisions.js';
 
 const scene=new THREE.Scene(),materials=Object.fromEntries(['ceramic','seat','metal'].map(key=>[key,new THREE.MeshStandardMaterial()]));
+materials.metal=createSanitarySteel();
+assert.ok(materials.metal.metalness>.65&&materials.metal.color.r>.40);
 const group=createSanitaryFixtures(scene,materials);
 assert.equal(group.children.length,4,'Exactly two toilets and two bidets');
 let triangles=0;
@@ -30,6 +32,9 @@ for(const [index,fixture] of sanitaryFixtures.entries()){
  assert.equal(canWalk(fixture.x,fixture.z),false,'Suspended fixtures still block the standing visitor');
  assert.ok(canWalk(frontX,frontZ,.18),'Front access remains clear');
  const toilet=fixture.type==='toilet';
+ const hardware=toilet?['seat-hinge','flush-plate','large-flush-button','small-flush-button']:
+  ['bidet-drain','tap-stem','tap-spout','tap-outlet','tap-lever','overflow'];
+ for(const name of hardware)assert.equal(root.getObjectByName(name).material,materials.metal,fixture.id+' stainless '+name);
  assert.equal(!!root.getObjectByName('flush-plate'),toilet);
  assert.equal(!!root.getObjectByName('toilet-seat'),toilet);
  assert.equal(!!root.getObjectByName('tap-spout'),!toilet);

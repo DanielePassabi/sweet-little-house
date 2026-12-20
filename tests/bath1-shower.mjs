@@ -4,7 +4,7 @@ import {createBath1Shower} from '../dist/bath1-shower.js';
 import {bath1Shower as layout,bath1ShowerCollider} from '../dist/bath1-shower-layout.js';
 import {createWindows,windowLeafPose,windowTouches} from '../dist/windows.js';
 import {canWalk,intersects} from '../dist/furniture-collisions.js';
-import {canStand} from '../dist/model.js';
+import {canStand,HEIGHT} from '../dist/model.js';
 
 const scene=new THREE.Scene(),material=new THREE.MeshStandardMaterial(),glass=new THREE.MeshPhysicalMaterial({transparent:true}),cube=new THREE.BoxGeometry(1,1,1);
 const box=(w,h,d,m,x,y,z,parent)=>{const mesh=new THREE.Mesh(cube,m);mesh.scale.set(w,h,d);mesh.position.set(x,y,z);parent.add(mesh);return mesh;};
@@ -28,9 +28,21 @@ const head=shower.getObjectByName('left-wall-rain-head'),mixer=shower.getObjectB
 assert.ok(mixer.position.z>5.04&&head.position.z>4.6,'Shower comes from the left side wall');
 assert.ok(drain.position.z>4.9,'Drain is offset to the left wet end');
 assert.ok(Math.abs(drain.position.x-(layout.tray.back+layout.tray.front)/2)<1e-8,'Drain runs across the tray near the left wall');
+const partBounds=name=>new THREE.Box3().setFromObject(shower.getObjectByName(name));
+const brace=partBounds('glass-brace'),plate=partBounds('brace-ceiling-plate'),clamp=partBounds('brace-glass-clamp');
+const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-6);
+assert.equal(shower.getObjectByName('brace-wall-plate'),undefined);
+close(plate.max.y,HEIGHT);close(plate.min.y,brace.max.y);
+close(brace.min.y,clamp.max.y);close(clamp.min.y,panelBounds.max.y);
+for(const part of [brace,plate,clamp]){
+ const center=part.getCenter(new THREE.Vector3());
+ close(center.x,layout.glass.x);close(center.z,layout.brace.z);
+ assert.ok(part.min.z>panelBounds.min.z&&part.max.z<panelBounds.max.z);
+}
+assert.equal(shower.children.filter(o=>o.name==='brace-clamp-jaw').length,2);
 shower.traverse(o=>{if(!o.isMesh)return;
  const bounds=new THREE.Box3().setFromObject(o);
- assert.ok(bounds.min.y>=0&&bounds.max.y<2.2);
+ assert.ok(bounds.min.y>=0&&bounds.max.y<=(['glass-brace','brace-ceiling-plate'].includes(o.name)?HEIGHT+1e-6:2.2));
  for(const x of [bounds.min.x,bounds.max.x])for(const z of [bounds.min.z,bounds.max.z])assert.ok(canStand(x,z,0),`${o.name} clears masonry`);
 });
 // Test every sash component, including the projecting handle, throughout its swing.
@@ -46,4 +58,4 @@ for(let step=0;step<=180;step++){
 assert.ok(clearance>.05,`Window retains a margin to shower fittings: ${clearance}`);
 for(let x=1.05;x>=.4;x-=.025){assert.ok(canWalk(x,3.8),'Open side admits the visitor');assert.ok(!windowTouches(d,1,x,3.8,.18),'Fully open window leaves the entrance route clear');}
 for(let z=3.8;z<=4.75;z+=.025){assert.ok(canWalk(.4,z),'Visitor can reach the showerhead');assert.ok(!windowTouches(d,1,.4,z,.18),'Open sash clears the wet-area route');}
-console.log(`PASS: single right-hinged sash, one walk-in screen, left-wall shower and drain, open entrance and full swing clearance of at least ${(clearance*100).toFixed(1)} cm in this indicative model.`);
+console.log(`PASS: single right-hinged sash, one ceiling-braced walk-in screen, left-wall shower and drain, open entrance and full swing clearance of at least ${(clearance*100).toFixed(1)} cm in this indicative model.`);

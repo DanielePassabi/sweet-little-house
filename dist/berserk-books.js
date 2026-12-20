@@ -1,6 +1,6 @@
 import * as THREE from './vendor/three.module.js';
 
-import {mediaBase,mediaConsole} from './media-layout.js?v=20261220-2';
+import {mediaBase,mediaConsole} from './media-layout.js?v=20261220-4';
 
 // Collection paperbacks: 13 × 18 cm. Spine thicknesses are illustrative.
 // Two rows, front to back, fit inside a single drawer at their original scale.

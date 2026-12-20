@@ -17,8 +17,8 @@ import {createTelevisionVideo} from './television-video.js?v=20261014-2';
 import {createInteriorLighting,createCeiling,createWallPaint,smartFixtures} from './interior-lighting.js?v=20261214-1';
 import {createDoors} from './doors.js?v=20261101-1';
 import {createWindows} from './windows.js?v=20261206-1';
-import {createVanities} from './vanities.js?v=20261220-3';
-import {createBath1Shower} from './bath1-shower.js?v=20261205-1';
+import {createVanities} from './vanities.js?v=20261220-4';
+import {createBath1Shower} from './bath1-shower.js?v=20261220-4';
 import {hingedDoorLayout} from './hinged-doors.js';
 import {createBathroomTiles} from './bathroom-tiles.js?v=20261214-1';
 import {createOakTexture} from './floor-finishes.js?v=20261214-1';
@@ -28,11 +28,11 @@ import {createRobotVacuum} from './robot-vacuum.js?v=20261101-1';
 import {createRobotController,robotLayout,robotDockCollider} from './robot-navigation.js?v=20261114-1';
 import {parquetRoomIds,parquetPolygons} from './floor-layout.js?v=20261016-1';
 import {optimizeLightingMaterials} from './lighting-performance.js?v=20261014-4';
-import {createMediaStation} from './media-station.js?v=20261220-2';
-import {createTVConsole} from './tv-console.js?v=20261220-2';
+import {createMediaStation} from './media-station.js?v=20261220-4';
+import {createTVConsole} from './tv-console.js?v=20261220-4';
 import {createEntryway} from './entryway.js?v=20261028-4';
 import {shoeCabinetOpenCollider} from './entryway-layout.js?v=20261028-4';
-import {television,gameControllers} from './media-layout.js?v=20261220-2';
+import {television,gameControllers,livingView} from './media-layout.js?v=20261220-4';
 import {createSofa,createLivingRoomPicture} from './sofa.js?v=20261117-3';
 import {createRoom3,createRoom3Picture} from './room3.js?v=20261206-1';
 import {createBed} from './bed.js?v=20261220-2';
@@ -40,12 +40,12 @@ import {createHallWardrobe,wardrobeFront,slate} from './wardrobes.js?v=20261220-
 import {createBedroomCabinets} from './bedroom-cabinets.js?v=20261220-2';
 import {createOriginalBed} from './original-bed.js?v=20261114-3';
 import {bedLayout,bridge,bridgeShelves,originalBedroom} from './bedroom-layout.js?v=20261220-2';
-import {createSanitaryFixtures} from './sanitary.js?v=20261016-4';
+import {createSanitaryFixtures,createSanitarySteel} from './sanitary.js?v=20261220-4';
 import {createTowelWarmers} from './towel-warmers.js?v=20261220-2';
 import {createWineCabinet} from './wine-cabinet.js?v=20261016-5';
 import {createUtilityRoom} from './utility.js?v=20261205-1';
 import {sofaLayout,sofaPumpkins,sofaCoffeeTable} from './sofa-layout.js?v=20261012-1';
-import {canWalk,canWalkWithoutDoors,intersects,furnitureColliders,safeRoomPosition,setKitchenCollisionVariant,setBedroomCollisionVariant,setDoorCollisionTest,setShoeCabinetExtent} from './furniture-collisions.js?v=20261220-2';
+import {canWalk,canWalkWithoutDoors,intersects,furnitureColliders,safeRoomPosition,setKitchenCollisionVariant,setBedroomCollisionVariant,setDoorCollisionTest,setShoeCabinetExtent} from './furniture-collisions.js?v=20261220-4';
 import {applyMaterialDetails,applyKitchenMaterials,finishPlaster} from './material-details.js?v=20261214-1';
 import {solarPosition,romeDate} from './solar.js?v=20260916-1';
 
@@ -315,16 +315,17 @@ plantData.forEach((plant,index)=>{
 const bathroomFixtures=new THREE.Group();model.add(bathroomFixtures);
 const bathroomBox=(w,h,d,material,x,y,z)=>box(w,h,d,material,x,y,z,bathroomFixtures);
 const bathroomMetal=new THREE.MeshStandardMaterial({color:'#aeb8bc',roughness:.32,metalness:.68});
+const sanitarySteel=createSanitarySteel();
 const showerDrainMaterial=new THREE.MeshStandardMaterial({color:"#272d30",roughness:.55});
 const showerGlass=new THREE.MeshPhysicalMaterial({color:'#c7e3eb',transparent:true,opacity:.26,roughness:.08,metalness:.05,depthWrite:false});
 const tapGeometry=new THREE.CylinderGeometry(1,1,1,12);
-createSanitaryFixtures(bathroomFixtures,{ceramic:ceramicMaterial,seat:applianceWhite,metal:bathroomMetal});
+createSanitaryFixtures(bathroomFixtures,{ceramic:ceramicMaterial,seat:applianceWhite,metal:sanitarySteel});
 const warmers=createTowelWarmers(bathroomFixtures);
 // Bath 1: single fixed walk-in screen, right-side entry and left-wall fittings.
-createBath1Shower(bathroomFixtures,box,{ceramic:ceramicMaterial,metal:bathroomMetal,dark:showerDrainMaterial,glass:showerGlass});
-const {lights:mirrorLights,finishes:vanityFinishes,fabricMaterials:vanityTowels,setBath1Type}=createVanities(bathroomFixtures,box,{ceramic:ceramicMaterial,metal:bathroomMetal});
+createBath1Shower(bathroomFixtures,box,{ceramic:ceramicMaterial,metal:sanitarySteel,dark:showerDrainMaterial,glass:showerGlass});
+const {lights:mirrorLights,finishes:vanityFinishes,fabricMaterials:vanityTowels,setBath1Type,wallDoor:bath2Door}=createVanities(bathroomFixtures,box,{ceramic:ceramicMaterial,metal:sanitarySteel});
 const bath1Selector=$('#bath1-type'),bath1Key='sweet-little-house.bath1-type';
-try{if(localStorage.getItem(bath1Key)==='2')bath1Selector.value='2';}catch{/* Keep the green cubby when storage is unavailable. */}
+try{if(localStorage.getItem(bath1Key)==='1')bath1Selector.value='1';}catch{/* Use the definitive layout when storage is unavailable. */}
 setBath1Type(bath1Selector.value);
 bath1Selector.onchange=()=>{
  setBath1Type(bath1Selector.value);
@@ -336,7 +337,7 @@ bathroomBox(.84,.09,.84,ceramicMaterial,6.16,.055,7.47);
 
 bathroomBox(.025,1.82,.90,showerGlass,6.57,.94,7.49);bathroomBox(.91,1.82,.025,showerGlass,6.115,.94,7.055);
 bathroomBox(.035,1.86,.035,bathroomMetal,6.57,.96,7.04);bathroomBox(.035,1.86,.035,bathroomMetal,6.57,.96,7.94);
-queueStaticInstance(tapGeometry,bathroomMetal,5.74,1.37,7.50,.025,.62,.025);bathroomBox(.08,.08,.08,bathroomMetal,5.73,1.68,7.50);bathroomBox(.34,.045,.045,bathroomMetal,5.90,1.68,7.50);queueStaticInstance(tapGeometry,bathroomMetal,6.08,1.64,7.50,.11,.025,.11);
+queueStaticInstance(tapGeometry,sanitarySteel,5.74,1.37,7.50,.025,.62,.025);bathroomBox(.08,.08,.08,sanitarySteel,5.73,1.68,7.50);bathroomBox(.34,.045,.045,sanitarySteel,5.90,1.68,7.50);queueStaticInstance(tapGeometry,sanitarySteel,6.08,1.64,7.50,.11,.025,.11);
 
 // The wardrobe bridges the bed on the right and turns along the bathroom wall.
 let bedroomType='2';
@@ -486,7 +487,7 @@ const wardrobes=[bedroomWardrobe,hallDoors];
 
 // Share the kitchen's prefiltered environment. No extra light or shadow pass.
 const kitchenFinishes=kitchenGroups.get('4').userData.finishes;
-const bergaminFinishes=[cornerWardrobeBody,cornerWardrobeFront,cornerBedroomWood,cornerBedsideFront,
+const bergaminFinishes=[sanitarySteel,cornerWardrobeBody,cornerWardrobeFront,cornerBedroomWood,cornerBedsideFront,
  ...hallWardrobe.userData.finishes,...detailedTVConsole.userData.finishes,...vanityFinishes];
 for(const material of bergaminFinishes)material.envMap=kitchenFinishes[0].envMap;
 
@@ -499,7 +500,7 @@ const room3Furniture=createRoom3(model,box,{wood:deskWood,black:furnitureBlack,u
 createRoom3Picture(room3Furniture,hingedTrim,loadPrintTexture('./assets/room3-portrait.jpg'));
 
 const bathroomFixtureCount=bathroomFixtures.children.length,diningObjectCount=diningGroups.get(activeKitchen.id).children.length,hallWardrobeObjectCount=hallWardrobe.children.length,room3ObjectCount=room3Furniture.children.length,plantCount=plantData.length;
-applyMaterialDetails({boucle:readingFabric,sofaWeave:[sofaFrameMaterial,sofaCushionMaterial,sofaAccentMaterial],upholstery:[bedUpholstery],fabric:[pumpkinWhite,pumpkinTan,pumpkinStem,livingRugMaterial,...warmers.userData.fabricMaterials,...vanityTowels,diningFabric,taupeBedding,quiltFabric,bedLinen,...detailedBed.userData.fabricMaterials,...originalBed.userData.fabricMaterials,gamingUpholstery,gamingAccent],striped:stripedUpholstery,wood:[detailedTVConsole.userData.oak,cornerBedroomWood,outdoorWoodMaterial,deskWood,...entrywayFurniture.userData.woodMaterials],metal:[bathroomMetal,kitchenSteel,applianceTrim],glass:[showerGlass]},renderer);
+applyMaterialDetails({boucle:readingFabric,sofaWeave:[sofaFrameMaterial,sofaCushionMaterial,sofaAccentMaterial],upholstery:[bedUpholstery],fabric:[pumpkinWhite,pumpkinTan,pumpkinStem,livingRugMaterial,...warmers.userData.fabricMaterials,...vanityTowels,diningFabric,taupeBedding,quiltFabric,bedLinen,...detailedBed.userData.fabricMaterials,...originalBed.userData.fabricMaterials,gamingUpholstery,gamingAccent],striped:stripedUpholstery,wood:[detailedTVConsole.userData.oak,cornerBedroomWood,outdoorWoodMaterial,deskWood,...entrywayFurniture.userData.woodMaterials],metal:[sanitarySteel,bathroomMetal,kitchenSteel,applianceTrim],glass:[showerGlass]},renderer);
 const assetInstanceStats=flushStaticInstances();
 
 // Most architectural details and furniture share the same cube geometry. Batch
@@ -573,7 +574,7 @@ for(const state of windows.state){
  button.onclick=()=>windows.toggle(state.id);windowButtons.set(state.id,button);$('#window-buttons').append(button);syncWindowControls(state);
 }
 $('#window-status').textContent='Clicca il vetro o il telaio per aprire e richiudere la finestra verso l’interno.';
-setDoorCollisionTest((x,z,r,top)=>doors.blocksPoint(x,z,r)||windows.blocksPoint(x,z,r)||activeAppliances?.blocksPoint(x,z,r,top)||tvDrawers.blocksPoint(x,z,r,top)||bedroomBridge.blocksPoint(x,z,r,top)||wardrobes.some(w=>w.blocksPoint(x,z,r,top)));
+setDoorCollisionTest((x,z,r,top)=>doors.blocksPoint(x,z,r)||windows.blocksPoint(x,z,r)||activeAppliances?.blocksPoint(x,z,r,top)||tvDrawers.blocksPoint(x,z,r,top)||bath2Door.blocksPoint(x,z,r,top)||bedroomBridge.blocksPoint(x,z,r,top)||wardrobes.some(w=>w.blocksPoint(x,z,r,top)));
 for(const door of doors.state)syncDoorControls(door);
 $('#door-status').textContent='Clicca una porta per aprirla o chiuderla. In Pianta gli archi indicano l’ingombro delle ante.';
 for(const [id,button] of doorButtons)button.onclick=()=>doors.toggle(id);
@@ -695,6 +696,8 @@ function updateIndirectLight(){
  const intensity=.03+sun*.95+(indoorLighting.state.enabled ? .24 : 0);
  for(const material of kitchenFinishes)material.envMapIntensity=intensity;
  for(const material of bergaminFinishes)material.envMapIntensity=intensity*.73;
+ // Reflections of the pale bathroom tiles keep steel legible in shade.
+ sanitarySteel.envMapIntensity=intensity*.53+(indoorLighting.state.enabled ? .18 : 0);
  cornerWardrobeBody.envMapIntensity=intensity*.42;
  for(const material of vanityFinishes)material.envMapIntensity=intensity*.48;
  roof.userData.updateBounce(skylight,indoorLighting.lights);
@@ -814,7 +817,7 @@ function placeVisitor(room,initialYaw){
   hall:[[3.30,7.35],[5.3,1.45,7.36],84],
   bath1:[[.895,3.625],[1.65,1.14,4.92],76],
   bath2:[[7.385,7.44],[6.66,1.11,5.36],59],
-  living:selected==='living'?[[6.01,10.36],[television.frontX,1.13,television.centerZ-.34]]:null
+  living:selected==='living'?livingView:null
  }[room.id];
  const [vantage,focus,fov=65]=viewPoint??[];
  const [x,z]=vantage&&canWalk(...vantage,.20,eyeHeight+.12)?vantage:safeRoomPosition(room);
@@ -1086,6 +1089,7 @@ renderer.domElement.addEventListener('click',e=>{
   {hit:bedroomBridge.pick(raycaster,doorOccluders),act:hit=>bedroomBridge.toggle(hit.id)},
   ...wardrobes.map(w=>({hit:w.pick(raycaster,doorOccluders),act:hit=>w.toggle(hit.id)})),
   {hit:entryCabinet.pick(raycaster,doorOccluders),act:hit=>entryCabinet.toggle(hit.id)},
+  {hit:bath2Door.pick(raycaster,doorOccluders),act:hit=>bath2Door.toggle(hit.id)},
   {hit:tvDrawers.pick(raycaster,doorOccluders),act:hit=>tvDrawers.toggle(hit.id)},
   {hit:activeAppliances?.pick(raycaster,doorOccluders),act:hit=>activeAppliances.toggle(hit.id)}
  ].filter(item=>item.hit).sort((a,b)=>a.hit.distance-b.hit.distance);
@@ -1135,7 +1139,8 @@ function drawFrame(now){
  const tvDrawersChanged=tvDrawers.update(dt,occupants);
  const wardrobeChanged=bedroomWardrobe.update(dt,occupants);
  const hallChanged=hallDoors.update(dt,occupants);
- const objectsMoved=wardrobeChanged||hallChanged||doorsChanged||windowsChanged||bedChanged||bridgeChanged||cabinetChanged||applianceChanged||tvDrawersChanged;
+ const bath2DoorChanged=bath2Door.update(dt,occupants);
+ const objectsMoved=bath2DoorChanged||wardrobeChanged||hallChanged||doorsChanged||windowsChanged||bedChanged||bridgeChanged||cabinetChanged||applianceChanged||tvDrawersChanged;
  if(objectsMoved){shadowPending=true;renderState.invalidate();}
  // Draw each pose, but share expensive shadow passes across walking frames.
  // Flush the last pose even when the camera and the animated object have stopped.
@@ -1191,4 +1196,4 @@ export const firstFrameReady=Promise.all([texturesReady,renderer.compileAsync(sc
  animate(now);
 });
 // Small read-only diagnostics and deterministic spatial queries for validation.
-window.houseModel={get openings(){return {doors:doors.state,windows:windows.state,appliances:activeAppliances?.state??[],tvDrawers:tvDrawers.state,bedroomBridge:bedroomBridge.state,bedroomWardrobe:bedroomWardrobe.state,hallWardrobe:hallDoors.state};},get robot(){return robotController.state;},get state(){return {view,selected,height:HEIGHT,sunDirection:currentSun?.direction,sunElevation:currentSun?currentSun.altitude*180/Math.PI:0,sunAzimuth:currentSun?.azimuth,solarDate:sunDateInput.value,solarMinutes:Number(sunTimeInput.value),ceilingShadows:ceiling.visible,interiorLighting:indoorLighting.state,tileSize,eyeHeight,jumpHeight:movement.jumpHeight,walkActive,position:perspective.position.toArray(),yaw,pitch,wallCount:walls.length,colliderCount:collisionWalls.length+furnitureColliders.length,nightRoomIds:[...nightRoomIds],ground:'grass',parquetRoomIds:[...parquetRoomIds],nightFloor:'stoneware-with-bedroom-parquet',livingFloor:'dark-stoneware',bathroomFloor:'dark-stoneware',furniture:'living-sectional-tv-utility-terrace-bathrooms-bedrooms-plants-kitchen-dining-and-hall-wardrobe',sofaLength:sofaLayout.width,chaiseLength:sofaLayout.chaiseDepth,sofaDepth:sofaLayout.depth,sofaStyle:'beige-woven-quilted-wall-side-chaise',plushPumpkinCount:sofaPumpkins.length,televisionModel:television.model,televisionWidth:television.width,televisionHeight:television.height,gameControllerCount:gameControllers.length,bedroomType,bedLength:bedroomType==='2'?bedLayout.length:2,bedOpen:bedLift.open,furnitureObjectCount,utilityObjectCount,terraceObjectCount,bathroomFixtureCount,bath1Type:bath1Selector.value,bedroomObjectCount:(bedroomFurniture.visible?bedroomFurniture:originalFurniture).userData.objectCount,kitchenObjectCount:kitchenGroups.get(activeKitchen.id).userData.objectCount,diningObjectCount,kitchenType:activeKitchen.id,kitchenLayout:activeKitchen.description,kitchenWallCabinets:activeKitchen.wallCabinets.length,breakfastDiameter:activeKitchen.breakfast.r?activeKitchen.breakfast.r*2:null,breakfastWidth:activeKitchen.breakfast.w??activeKitchen.breakfast.r*2,breakfastHeight:activeKitchen.breakfast.bottom+activeKitchen.breakfast.h,diningDiameter:getDiningConfiguration(activeKitchen).table.r*2,diningChairCount:getDiningConfiguration(activeKitchen).chairs.length,hallWardrobeObjectCount,room3ObjectCount,plantCount,lemonPlantCount:0,treeCount,mountainCount,cloudCount,grassCount};},get performance(){return {fps:Number(currentFps.toFixed(1)),idle,renderedFrames,cpuRenderMs,frozenTransformCount,wallVertexStats,pixelRatio:renderPixelRatio,drawCalls:renderer.info.render.calls,triangles:renderer.info.render.triangles,geometries:renderer.info.memory.geometries,textures:renderer.info.memory.textures,staticShadowMap:renderer.shadowMap.autoUpdate===false,batchedBoxes,assetInstanceStats};},canStand:canWalk,rooms:rooms.map(r=>({id:r.id,at:safeRoomPosition(r)}))};
+window.houseModel={get openings(){return {doors:doors.state,windows:windows.state,appliances:activeAppliances?.state??[],tvDrawers:tvDrawers.state,bedroomBridge:bedroomBridge.state,bedroomWardrobe:bedroomWardrobe.state,hallWardrobe:hallDoors.state,bath2WallDoor:bath2Door.state[0]};},get robot(){return robotController.state;},get state(){return {view,selected,height:HEIGHT,sunDirection:currentSun?.direction,sunElevation:currentSun?currentSun.altitude*180/Math.PI:0,sunAzimuth:currentSun?.azimuth,solarDate:sunDateInput.value,solarMinutes:Number(sunTimeInput.value),ceilingShadows:ceiling.visible,interiorLighting:indoorLighting.state,tileSize,eyeHeight,jumpHeight:movement.jumpHeight,walkActive,position:perspective.position.toArray(),yaw,pitch,wallCount:walls.length,colliderCount:collisionWalls.length+furnitureColliders.length,nightRoomIds:[...nightRoomIds],ground:'grass',parquetRoomIds:[...parquetRoomIds],nightFloor:'stoneware-with-bedroom-parquet',livingFloor:'dark-stoneware',bathroomFloor:'dark-stoneware',furniture:'living-sectional-tv-utility-terrace-bathrooms-bedrooms-plants-kitchen-dining-and-hall-wardrobe',sofaLength:sofaLayout.width,chaiseLength:sofaLayout.chaiseDepth,sofaDepth:sofaLayout.depth,sofaStyle:'beige-woven-quilted-wall-side-chaise',plushPumpkinCount:sofaPumpkins.length,televisionModel:television.model,televisionWidth:television.width,televisionHeight:television.height,gameControllerCount:gameControllers.length,bedroomType,bedLength:bedroomType==='2'?bedLayout.length:2,bedOpen:bedLift.open,furnitureObjectCount,utilityObjectCount,terraceObjectCount,bathroomFixtureCount,bath1Type:bath1Selector.value,bedroomObjectCount:(bedroomFurniture.visible?bedroomFurniture:originalFurniture).userData.objectCount,kitchenObjectCount:kitchenGroups.get(activeKitchen.id).userData.objectCount,diningObjectCount,kitchenType:activeKitchen.id,kitchenLayout:activeKitchen.description,kitchenWallCabinets:activeKitchen.wallCabinets.length,breakfastDiameter:activeKitchen.breakfast.r?activeKitchen.breakfast.r*2:null,breakfastWidth:activeKitchen.breakfast.w??activeKitchen.breakfast.r*2,breakfastHeight:activeKitchen.breakfast.bottom+activeKitchen.breakfast.h,diningDiameter:getDiningConfiguration(activeKitchen).table.r*2,diningChairCount:getDiningConfiguration(activeKitchen).chairs.length,hallWardrobeObjectCount,room3ObjectCount,plantCount,lemonPlantCount:0,treeCount,mountainCount,cloudCount,grassCount};},get performance(){return {fps:Number(currentFps.toFixed(1)),idle,renderedFrames,cpuRenderMs,frozenTransformCount,wallVertexStats,pixelRatio:renderPixelRatio,drawCalls:renderer.info.render.calls,triangles:renderer.info.render.triangles,geometries:renderer.info.memory.geometries,textures:renderer.info.memory.textures,staticShadowMap:renderer.shadowMap.autoUpdate===false,batchedBoxes,assetInstanceStats};},canStand:canWalk,rooms:rooms.map(r=>({id:r.id,at:safeRoomPosition(r)}))};

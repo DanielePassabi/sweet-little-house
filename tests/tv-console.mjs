@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import * as THREE from '../dist/vendor/three.module.js';
 import {createTVConsole} from '../dist/tv-console.js';
 import {createMediaStation} from '../dist/media-station.js';
-import {mediaConsole,mediaCollider,television,mediaBase,mediaShelves,mediaWallX} from '../dist/media-layout.js';
-import {canStand} from '../dist/model.js';
+import {mediaConsole,mediaCollider,television,mediaBase,mediaShelves,mediaWallX,livingView} from '../dist/media-layout.js';
+import {canStand,walls,point} from '../dist/model.js';
 import {canWalk,setKitchenCollisionVariant,intersects} from '../dist/furniture-collisions.js';
 import {freezeStaticTransforms} from '../dist/render-state.js';
 const scene=new THREE.Scene(),unit=new THREE.BoxGeometry(1,1,1);
@@ -25,7 +25,11 @@ assert.ok(boundsOf(top).min.z>boundsOf(slab).min.z+.70,'Oak extends on the right
 assert.equal(cabinet.children.filter(o=>o.name==='slate-upstand').length,2);
 const shelves=cabinet.children.filter(o=>o.name==='slate-shelf');
 assert.equal(shelves.length,2);
-for(const part of cabinet.children.filter(o=>o.name.startsWith('slate-')))close(boundsOf(part).min.x,mediaWallX);
+const sideWall=walls.find(w=>w.a[1]===742&&w.b[1]===742);
+for(const part of cabinet.children.filter(o=>o.name.startsWith('slate-'))){
+ close(boundsOf(part).min.x,mediaWallX);
+ close(boundsOf(part).min.z,point(sideWall.a)[1]+sideWall.t/2);
+}
 for(const [i,shelf] of shelves.entries()){
  close(boundsOf(shelf).getCenter(new THREE.Vector3()).y,mediaShelves.levels[i]);
  assert.ok(boundsOf(shelf).max.z<television.centerZ-television.width/2,'Both shelves stay to the right of the TV');
@@ -51,6 +55,17 @@ assert.equal(look(0,.32)[0].object.name,'oak-bay-back','Open equipment bay has a
 const tv=new THREE.Box3().setFromObject(station.getObjectByName('lg-c1-83'));
 close(tv.getCenter(new THREE.Vector3()).z,boundsOf(top).getCenter(new THREE.Vector3()).z);
 close(tv.getCenter(new THREE.Vector3()).y,1.47);
+const [[eyeX,eyeZ],aim]=livingView;
+const screen=boundsOf(station.getObjectByName('oled-screen'));
+close(screen.min.z-boundsOf(top).min.z,boundsOf(top).max.z-screen.max.z);
+for(const aspect of [16/9,1,9/16]){
+ const camera=new THREE.PerspectiveCamera(65,aspect,.05,150);
+ camera.position.set(eyeX,1.75,eyeZ);camera.lookAt(...aim);camera.updateMatrixWorld();
+ for(const object of [screen,tv,boundsOf(top),boundsOf(cabinet.getObjectByName('oak-bay-back'))]){
+  const mid=object.getCenter(new THREE.Vector3());
+  close(mid.project(camera).x,0);
+ }
+}
 assert.ok(Math.abs(tv.getCenter(new THREE.Vector3()).z-9.72)>.2,'TV is off the previous wall centre');
 let triangles=0;
 cabinet.traverse(o=>{
@@ -70,7 +85,7 @@ cabinet.traverse(o=>{
  }
 });
 assert.ok(triangles<14000);
-for(const id of ['1','2','3','4']){setKitchenCollisionVariant(id);assert.equal(canWalk(mediaConsole.x,mediaConsole.z),false);assert.ok(canWalk(3.92,mediaConsole.z),'Closed front circulation stays open');}
+for(const id of ['1','2','3','4']){setKitchenCollisionVariant(id);assert.ok(canWalk(eyeX,eyeZ,.2));assert.equal(canWalk(mediaConsole.x,mediaConsole.z),false);assert.ok(canWalk(3.92,mediaConsole.z),'Closed front circulation stays open');}
 const motion=cabinet.userData.controller;
 const occluders=[];cabinet.traverse(o=>{if(o.isMesh)occluders.push(o);});
 look(drawers[0].position.x,.18);
