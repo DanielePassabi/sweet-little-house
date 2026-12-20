@@ -17,7 +17,7 @@ import {createTelevisionVideo} from './television-video.js?v=20261014-2';
 import {createInteriorLighting,createCeiling,createWallPaint,smartFixtures} from './interior-lighting.js?v=20261214-1';
 import {createDoors} from './doors.js?v=20261101-1';
 import {createWindows} from './windows.js?v=20261206-1';
-import {createVanities} from './vanities.js?v=20261220-2';
+import {createVanities} from './vanities.js?v=20261220-3';
 import {createBath1Shower} from './bath1-shower.js?v=20261205-1';
 import {hingedDoorLayout} from './hinged-doors.js';
 import {createBathroomTiles} from './bathroom-tiles.js?v=20261214-1';
@@ -322,7 +322,15 @@ createSanitaryFixtures(bathroomFixtures,{ceramic:ceramicMaterial,seat:applianceW
 const warmers=createTowelWarmers(bathroomFixtures);
 // Bath 1: single fixed walk-in screen, right-side entry and left-wall fittings.
 createBath1Shower(bathroomFixtures,box,{ceramic:ceramicMaterial,metal:bathroomMetal,dark:showerDrainMaterial,glass:showerGlass});
-const {lights:mirrorLights,finishes:vanityFinishes,fabricMaterials:vanityTowels}=createVanities(bathroomFixtures,box,{ceramic:ceramicMaterial,metal:bathroomMetal});
+const {lights:mirrorLights,finishes:vanityFinishes,fabricMaterials:vanityTowels,setBath1Type}=createVanities(bathroomFixtures,box,{ceramic:ceramicMaterial,metal:bathroomMetal});
+const bath1Selector=$('#bath1-type'),bath1Key='sweet-little-house.bath1-type';
+try{if(localStorage.getItem(bath1Key)==='2')bath1Selector.value='2';}catch{/* Keep the green cubby when storage is unavailable. */}
+setBath1Type(bath1Selector.value);
+bath1Selector.onchange=()=>{
+ setBath1Type(bath1Selector.value);
+ try{localStorage.setItem(bath1Key,bath1Selector.value);}catch{/* Available for this visit. */}
+ renderState.invalidate();
+};
 // Bath 2 shower.
 bathroomBox(.84,.09,.84,ceramicMaterial,6.16,.055,7.47);
 
@@ -796,7 +804,9 @@ for(const room of rooms){
  const button=document.createElement('button');button.className='room-button';button.textContent=room.name;button.title=room.detail;button.dataset.room=room.id;button.onclick=()=>selectRoom(room.id);$('#room-list').append(button);
  const label=document.createElement('button');label.type='button';label.className='room-label';label.setAttribute('aria-label',`Inquadra ${room.name}`);label.onclick=()=>selectRoom(room.id);label.textContent=room.name==='Camera matrimoniale'?'Matrimoniale':room.name;$('#labels').append(label);labelElements.set(room.id,label);
 }
-function updateSelection(id){selected=id;electrical.follow(id);for(const b of document.querySelectorAll('.room-button'))b.classList.toggle('selected',b.dataset.room===id);for(const [key,p]of mapRooms)p.setAttribute('fill',key===id?'#b6d1e2':'#f7f8f7');for(const[key,l]of labelElements)l.classList.toggle('selected',key===id);$('#current-room').textContent=rooms.find(r=>r.id===id)?.name??'Intero appartamento';}
+function updateSelection(id){
+ $('#viewer').classList.remove('vanity-preview');
+ selected=id;electrical.follow(id);for(const b of document.querySelectorAll('.room-button'))b.classList.toggle('selected',b.dataset.room===id);for(const [key,p]of mapRooms)p.setAttribute('fill',key===id?'#b6d1e2':'#f7f8f7');for(const[key,l]of labelElements)l.classList.toggle('selected',key===id);$('#current-room').textContent=rooms.find(r=>r.id===id)?.name??'Intero appartamento';}
 function placeVisitor(room,initialYaw){
  // Stand clear of the moving fronts, looking at the composition from the room.
  const viewPoint={
@@ -891,6 +901,7 @@ function updateWalkHelp(){
 }
 function enterWalk(){
  if(view!=='walk'||document.hidden)return;
+ $('#viewer').classList.remove('vanity-preview');
  walkActive=true;$('#enter-walk').hidden=true;$('#touch-controls').hidden=!isTouch;
  canvas.focus({preventScroll:true});updateWalkHelp();
  if(!isTouch&&canvas.requestPointerLock){
@@ -931,6 +942,12 @@ function move(dt){
  movement.update(dt,keys,yaw,p,eyeHeight,walkControls.stick);
  return x!==p.x||y!==p.y||z!==p.z||yaw!==oldYaw||pitch!==oldPitch;
 }
+$('#bath1-focus').onclick=()=>{
+ if(view!=='walk')setView('walk');
+ if(walkActive)stopWalk();
+ selectRoom('bath1');
+ $('#viewer').classList.add('vanity-preview');
+};
 bedroomSelector.onchange=()=>{
  if(bedroomSelector.value===bedroomType)return;
  bedroomType=bedroomSelector.value;resetMovement();syncBedroomLayout();overheadVolumes=currentOverhead();
@@ -1174,4 +1191,4 @@ export const firstFrameReady=Promise.all([texturesReady,renderer.compileAsync(sc
  animate(now);
 });
 // Small read-only diagnostics and deterministic spatial queries for validation.
-window.houseModel={get openings(){return {doors:doors.state,windows:windows.state,appliances:activeAppliances?.state??[],tvDrawers:tvDrawers.state,bedroomBridge:bedroomBridge.state,bedroomWardrobe:bedroomWardrobe.state,hallWardrobe:hallDoors.state};},get robot(){return robotController.state;},get state(){return {view,selected,height:HEIGHT,sunDirection:currentSun?.direction,sunElevation:currentSun?currentSun.altitude*180/Math.PI:0,sunAzimuth:currentSun?.azimuth,solarDate:sunDateInput.value,solarMinutes:Number(sunTimeInput.value),ceilingShadows:ceiling.visible,interiorLighting:indoorLighting.state,tileSize,eyeHeight,jumpHeight:movement.jumpHeight,walkActive,position:perspective.position.toArray(),yaw,pitch,wallCount:walls.length,colliderCount:collisionWalls.length+furnitureColliders.length,nightRoomIds:[...nightRoomIds],ground:'grass',parquetRoomIds:[...parquetRoomIds],nightFloor:'stoneware-with-bedroom-parquet',livingFloor:'dark-stoneware',bathroomFloor:'dark-stoneware',furniture:'living-sectional-tv-utility-terrace-bathrooms-bedrooms-plants-kitchen-dining-and-hall-wardrobe',sofaLength:sofaLayout.width,chaiseLength:sofaLayout.chaiseDepth,sofaDepth:sofaLayout.depth,sofaStyle:'beige-woven-quilted-wall-side-chaise',plushPumpkinCount:sofaPumpkins.length,televisionModel:television.model,televisionWidth:television.width,televisionHeight:television.height,gameControllerCount:gameControllers.length,bedroomType,bedLength:bedroomType==='2'?bedLayout.length:2,bedOpen:bedLift.open,furnitureObjectCount,utilityObjectCount,terraceObjectCount,bathroomFixtureCount,bedroomObjectCount:(bedroomFurniture.visible?bedroomFurniture:originalFurniture).userData.objectCount,kitchenObjectCount:kitchenGroups.get(activeKitchen.id).userData.objectCount,diningObjectCount,kitchenType:activeKitchen.id,kitchenLayout:activeKitchen.description,kitchenWallCabinets:activeKitchen.wallCabinets.length,breakfastDiameter:activeKitchen.breakfast.r?activeKitchen.breakfast.r*2:null,breakfastWidth:activeKitchen.breakfast.w??activeKitchen.breakfast.r*2,breakfastHeight:activeKitchen.breakfast.bottom+activeKitchen.breakfast.h,diningDiameter:getDiningConfiguration(activeKitchen).table.r*2,diningChairCount:getDiningConfiguration(activeKitchen).chairs.length,hallWardrobeObjectCount,room3ObjectCount,plantCount,lemonPlantCount:0,treeCount,mountainCount,cloudCount,grassCount};},get performance(){return {fps:Number(currentFps.toFixed(1)),idle,renderedFrames,cpuRenderMs,frozenTransformCount,wallVertexStats,pixelRatio:renderPixelRatio,drawCalls:renderer.info.render.calls,triangles:renderer.info.render.triangles,geometries:renderer.info.memory.geometries,textures:renderer.info.memory.textures,staticShadowMap:renderer.shadowMap.autoUpdate===false,batchedBoxes,assetInstanceStats};},canStand:canWalk,rooms:rooms.map(r=>({id:r.id,at:safeRoomPosition(r)}))};
+window.houseModel={get openings(){return {doors:doors.state,windows:windows.state,appliances:activeAppliances?.state??[],tvDrawers:tvDrawers.state,bedroomBridge:bedroomBridge.state,bedroomWardrobe:bedroomWardrobe.state,hallWardrobe:hallDoors.state};},get robot(){return robotController.state;},get state(){return {view,selected,height:HEIGHT,sunDirection:currentSun?.direction,sunElevation:currentSun?currentSun.altitude*180/Math.PI:0,sunAzimuth:currentSun?.azimuth,solarDate:sunDateInput.value,solarMinutes:Number(sunTimeInput.value),ceilingShadows:ceiling.visible,interiorLighting:indoorLighting.state,tileSize,eyeHeight,jumpHeight:movement.jumpHeight,walkActive,position:perspective.position.toArray(),yaw,pitch,wallCount:walls.length,colliderCount:collisionWalls.length+furnitureColliders.length,nightRoomIds:[...nightRoomIds],ground:'grass',parquetRoomIds:[...parquetRoomIds],nightFloor:'stoneware-with-bedroom-parquet',livingFloor:'dark-stoneware',bathroomFloor:'dark-stoneware',furniture:'living-sectional-tv-utility-terrace-bathrooms-bedrooms-plants-kitchen-dining-and-hall-wardrobe',sofaLength:sofaLayout.width,chaiseLength:sofaLayout.chaiseDepth,sofaDepth:sofaLayout.depth,sofaStyle:'beige-woven-quilted-wall-side-chaise',plushPumpkinCount:sofaPumpkins.length,televisionModel:television.model,televisionWidth:television.width,televisionHeight:television.height,gameControllerCount:gameControllers.length,bedroomType,bedLength:bedroomType==='2'?bedLayout.length:2,bedOpen:bedLift.open,furnitureObjectCount,utilityObjectCount,terraceObjectCount,bathroomFixtureCount,bath1Type:bath1Selector.value,bedroomObjectCount:(bedroomFurniture.visible?bedroomFurniture:originalFurniture).userData.objectCount,kitchenObjectCount:kitchenGroups.get(activeKitchen.id).userData.objectCount,diningObjectCount,kitchenType:activeKitchen.id,kitchenLayout:activeKitchen.description,kitchenWallCabinets:activeKitchen.wallCabinets.length,breakfastDiameter:activeKitchen.breakfast.r?activeKitchen.breakfast.r*2:null,breakfastWidth:activeKitchen.breakfast.w??activeKitchen.breakfast.r*2,breakfastHeight:activeKitchen.breakfast.bottom+activeKitchen.breakfast.h,diningDiameter:getDiningConfiguration(activeKitchen).table.r*2,diningChairCount:getDiningConfiguration(activeKitchen).chairs.length,hallWardrobeObjectCount,room3ObjectCount,plantCount,lemonPlantCount:0,treeCount,mountainCount,cloudCount,grassCount};},get performance(){return {fps:Number(currentFps.toFixed(1)),idle,renderedFrames,cpuRenderMs,frozenTransformCount,wallVertexStats,pixelRatio:renderPixelRatio,drawCalls:renderer.info.render.calls,triangles:renderer.info.render.triangles,geometries:renderer.info.memory.geometries,textures:renderer.info.memory.textures,staticShadowMap:renderer.shadowMap.autoUpdate===false,batchedBoxes,assetInstanceStats};},canStand:canWalk,rooms:rooms.map(r=>({id:r.id,at:safeRoomPosition(r)}))};

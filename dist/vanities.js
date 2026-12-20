@@ -3,6 +3,8 @@ import {towelGeometry} from './towel-warmers.js?v=20261220-2';
 import {vanities} from './vanity-layout.js?v=20261220-2';
 
 const matte=color=>new THREE.MeshStandardMaterial({color,roughness:.78});
+// Same base tone as the stone on the drawers, without its vein texture.
+const cubbyColors={'1':'#374d43','2':'#1c1c1d'};
 
 // One continuous cut of black stone across the fronts, with sparse hairline
 // veins. The counter in the other bathroom has long, wavy walnut fibres.
@@ -75,7 +77,7 @@ function mirrorGlass(){
 }
 
 export function createVanities(parent,box,{ceramic,metal}){
- const stone=blackStone(),sand=matte('#d3c4aa'),forest=matte('#374d43'),mocha=matte('#98795d');
+ const stone=blackStone(),sand=matte('#d3c4aa'),bath1Cubby=matte(cubbyColors['1']),mocha=matte('#6F4E34');
  const taupe=matte('#c4ac92'),counter=walnut(),nickel=matte('#393939');
  const fabricMaterials=[],cloth=towelGeometry({width:.27,radius:.014});
  const mirror=mirrorGlass(),led=new THREE.MeshBasicMaterial({color:'#fff8e4'}),lights=[];
@@ -165,7 +167,7 @@ export function createVanities(parent,box,{ceramic,metal}){
     part('sand-cabinet',.25,h,.20,sand,x,y,.10);
     part('sand-door',.247,h-.003,.019,sand,x,y,.2105);
    }
-   cubby(-.55,1.38,.25,.32,forest);
+   cubby(-.55,1.38,.25,.32,bath1Cubby);
   }else{
    // Warm brown suspended base, dark recessed pulls and separate floating slab.
    for(const [x,width] of [[left,b],[0,w]]){
@@ -195,5 +197,10 @@ export function createVanities(parent,box,{ceramic,metal}){
    part('tall-mocha-door',.228,1.197,.02,mocha,.695,1.45,.21);
   }
  }
- return {lights,finishes:[stone,sand,forest,mocha,taupe,counter,nickel],fabricMaterials};
+ // A single shared material updates the back, sides and shelves after batching.
+ function setBath1Type(type){
+  if(!Object.hasOwn(cubbyColors,type))throw new RangeError('Unknown Bath 1 type: '+type);
+  bath1Cubby.color.set(cubbyColors[type]);
+ }
+ return {lights,finishes:[stone,sand,bath1Cubby,mocha,taupe,counter,nickel],fabricMaterials,setBath1Type};
 }

@@ -10,7 +10,7 @@ const scene=new THREE.Scene(),cube=new THREE.BoxGeometry(1,1,1),material=new THR
 const box=(w,h,d,m,x,y,z,parent)=>{
  const part=new THREE.Mesh(cube,m);parent.add(part);part.position.set(x,y,z);part.scale.set(w,h,d);return part;
 };
-const {lights,fabricMaterials}=createVanities(scene,box,{ceramic:material,metal:material});
+const {lights,fabricMaterials,setBath1Type}=createVanities(scene,box,{ceramic:material,metal:material});
 scene.updateMatrixWorld(true);
 const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-6,`${a} != ${b}`);
 const bounds=o=>new THREE.Box3().setFromObject(o,true),size=o=>bounds(o).getSize(new THREE.Vector3());
@@ -70,6 +70,19 @@ for(const front of first.children.filter(o=>o.name==='vanity-front')){
  };
  assert.ok(probe(.014)>probe(.080)+.03,'Upper channel is recessed into the front');
 }
+const cubby=first.children.filter(o=>o.name.startsWith('cubby-'));
+assert.equal(cubby.length,5);
+const otherFinishes=new Map();
+scene.traverse(o=>{if(o.isMesh&&!cubby.includes(o))otherFinishes.set(o,o.material.color.getHex());});
+for(const [type,hex] of [['1','374d43'],['2','1c1c1d'],['1','374d43']]){
+ setBath1Type(type);
+ for(const panel of cubby){
+  assert.equal(panel.material.color.getHexString(),hex);
+  assert.equal(panel.material.map,null,'The cubby stays solid even when black');
+ }
+ for(const [mesh,color] of otherFinishes)assert.equal(mesh.material.color.getHex(),color,mesh.name+' keeps its finish');
+}
+assert.throws(()=>setBath1Type('3'),RangeError);
 const pixels=first.getObjectByName('vanity-front').material.map.image.data;
 let dark=0,pale=0;
 for(let i=0;i<pixels.length;i+=4){if(pixels[i]<55)dark++;if(pixels[i]>165)pale++;}
@@ -78,7 +91,13 @@ const counter=second.getObjectByName('floating-counter').material;
 assert.equal(counter.map.name,'walnut-grain');assert.equal(counter.map,counter.bumpMap);
 const mocha=second.getObjectByName('vanity-front').material;
 assert.equal(second.getObjectByName('tall-mocha-door').material,mocha);
-assert.ok(mocha.color.r>mocha.color.g&&mocha.color.g>mocha.color.b);
+assert.equal(mocha.color.getHexString(),'6f4e34');
+for(const part of second.children){
+ if(['vanity-body','vanity-front','mocha-top','tall-mocha-door'].includes(part.name)||
+  (part.name.startsWith('cubby-')&&part.position.y>1.53&&part.position.x<0)){
+  assert.equal(part.material,mocha,part.name+' uses the specified chocolate brown');
+ }
+}
 const rim=first.getObjectByName('integrated-basin-rim'),vessel=second.getObjectByName('speen-basin');
 close(size(rim).x,.85);close(size(rim).z,.455);
 close(size(first.getObjectByName('shallow-top')).z,.363);
@@ -91,4 +110,4 @@ for(const [i,v] of vanities.entries()){
  assert.equal(hit?.object.name,i?'speen-basin':'integrated-basin');
  assert.ok(hit.point.y<bounds(i?vessel:rim).max.y-.04,'Open basin below the rim');
 }
-console.log('PASS: two distinct Cerasa vanities, mirrors and lights, hollow basins, shelving, tiled wall and shower clearance.');
+console.log('PASS: green/black cubby variants, chocolate brown units, two distinct Cerasa vanities, mirrors and lights, hollow basins, shelving, tiled wall and shower clearance.');

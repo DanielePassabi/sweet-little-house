@@ -178,7 +178,7 @@ details.panel-section:last-child{border-bottom:1px solid var(--line)}
 .power-dot{width:9px;height:9px;border:1px solid white;border-radius:50%;background:var(--point);box-shadow:0 0 0 1px #20314099}
 .power-dot.chosen{box-shadow:0 0 0 1px #203140,0 0 0 6px color-mix(in srgb,var(--point) 46%,transparent)}
 .walk-mode .power-dot{border:3px solid var(--point);border-radius:8px;background:transparent;box-shadow:0 0 0 1px #fff9,0 0 10px var(--point)}
-.power-on :is(.view-caption,.scale-tag,.map-card){display:none}
+:is(.power-on,.walk-mode.vanity-preview) :is(.view-caption,.scale-tag,.map-card){display:none}
 .walk-mode #measure:disabled{display:none}
-.power-on #enter-walk{top:auto;bottom:18px;transform:translateX(-50%);white-space:nowrap;font-size:14px;min-width:0;width:auto;padding:10px 14px;border-radius:10px}
+:is(.power-on,.walk-mode.vanity-preview) #enter-walk{top:auto;bottom:18px;transform:translateX(-50%);white-space:nowrap;font-size:14px;min-width:0;width:auto;padding:10px 14px;border-radius:10px}
 @media(pointer:coarse){.power-pin{width:32px;height:32px}}
