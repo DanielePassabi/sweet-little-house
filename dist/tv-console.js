@@ -1,6 +1,6 @@
 import * as THREE from './vendor/three.module.js';
-import {createBerserkCollection} from './berserk-books.js?v=20261220-4';
-import {mediaConsole as layout,mediaBase,mediaShelves,mediaWallX} from './media-layout.js?v=20261220-4';
+import {createBerserkCollection} from './berserk-books.js?v=20261220-6';
+import {mediaConsole as layout,mediaBase,mediaShelves,mediaWallX} from './media-layout.js?v=20261220-6';
 
 // Local X runs left to right from the sofa; +Z is the direction drawers open.
 export function createTVConsole(parent,box){

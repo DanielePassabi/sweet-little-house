@@ -1,5 +1,5 @@
 import * as THREE from './vendor/three.module.js';
-import {television as tv,desktopPC as pc,gameControllers,ps4Pro as ps4,steamDeck as deck,steamDock as dock,cableDuct as duct,mediaConsole,mediaWallX} from './media-layout.js?v=20261220-4';
+import {television as tv,desktopPC as pc,gameControllers,ps4Pro as ps4,steamDeck as deck,steamDock as dock,cableDuct as duct,mediaConsole,mediaWallX} from './media-layout.js?v=20261220-6';
 
 // Local X = width seen from the sofa, +Z = toward the viewer, Y = vertical.
 export function createMediaStation(parent,box,{black,screen,wall}){
@@ -21,13 +21,14 @@ export function createMediaStation(parent,box,{black,screen,wall}){
   dummy.position.set(x,y,z);dummy.rotation.set(rx,ry,rz);dummy.scale.set(sx,sy,sz);dummy.updateMatrix();pooled.get(key).matrices.push(dummy.matrix.clone());
  }
 
- const display=new THREE.Group();display.name='lg-c1-83';station.add(display);
+ const display=new THREE.Group();display.name='lg-c5-83';station.add(display);
  // The thin OLED panel and thicker lower electronics housing share LG's outer dimensions.
  block(display,'oled-panel',tv.width,tv.height,.005,black,0,tv.centerY,-.0025);
- block(display,'oled-electronics',1.12,.51,tv.depth-.005,matte,0,tv.centerY-tv.height/2+.255,-(tv.depth+.005)/2);
+ const housingY=tv.centerY-tv.height/4;
+ block(display,'oled-electronics',1.12,tv.height/2,tv.depth-.005,matte,0,housingY,-(tv.depth+.005)/2);
  const picture=add(display,'oled-screen',new THREE.PlaneGeometry(1.833,1.833*9/16),screen,0,tv.centerY,.00001);picture.castShadow=false;
  const wallZ=mediaWallX-tv.frontX;
- for(const x of [-.125,.125])block(station,'tv-wall-bracket',.08,.28,-tv.depth-wallZ,graphite,x,1.33,(wallZ-tv.depth)/2);
+ for(const x of [-.125,.125])block(station,'tv-wall-bracket',.08,.28,-tv.depth-wallZ,graphite,x,housingY,(wallZ-tv.depth)/2);
  block(station,'central-cable-duct',duct.width,duct.top-duct.bottom,duct.depth,wall,0,(duct.top+duct.bottom)/2,duct.z);
  // Cover seams give the narrow wall-coloured raceway a readable edge.
  const seam=new THREE.MeshStandardMaterial({color:'#b9bdb9',roughness:.9});
@@ -158,8 +159,9 @@ export function createMediaStation(parent,box,{black,screen,wall}){
   const path=new THREE.CurvePath();
   const cable=Array.isArray(lead)?cableRoute([...lead,[entryX,.34,duct.z]]):lead;
   path.add(cable);
-  path.add(new THREE.LineCurve3(cable.getPoint(1),new THREE.Vector3(entryX,1.40,duct.z)));
-  path.add(new THREE.LineCurve3(new THREE.Vector3(entryX,1.40,duct.z),new THREE.Vector3(entryX,tv.centerY,-.055)));
+  const exit=new THREE.Vector3(entryX,duct.top-.07,duct.z);
+  path.add(new THREE.LineCurve3(cable.getPoint(1),exit));
+  path.add(new THREE.LineCurve3(exit,new THREE.Vector3(entryX,tv.centerY,-tv.depth)));
   tube(station,name,path,radius,rubber,128);
  }
  function powerCable(name,lead,lane,radius){tube(station,name,cableRoute([...lead,[lane,.30,duct.z],[lane,.25,duct.z]]),radius,rubber);}
@@ -179,8 +181,9 @@ export function createMediaStation(parent,box,{black,screen,wall}){
  block(tower,'pc-power-plug',.009,.014,.018,rubber,-w/2-.003,.06,-.05);
  videoCable('pc-hdmi-cable',towerLead(pcVideoPort,-.008,.012),-.008,.003);
  const powerPath=new THREE.CurvePath();
- powerPath.add(new THREE.LineCurve3(new THREE.Vector3(.008,.23,duct.z),new THREE.Vector3(.008,1.39,duct.z)));
- powerPath.add(new THREE.LineCurve3(new THREE.Vector3(.008,1.39,duct.z),new THREE.Vector3(.04,tv.centerY,-.055)));
+ const powerExit=new THREE.Vector3(.008,duct.top-.08,duct.z);
+ powerPath.add(new THREE.LineCurve3(new THREE.Vector3(.008,duct.bottom,duct.z),powerExit));
+ powerPath.add(new THREE.LineCurve3(powerExit,new THREE.Vector3(.04,tv.centerY,-tv.depth)));
  tube(station,'tv-power-cable',powerPath,.0025,rubber);
  tube(station,'pc-power-cable',towerLead(pcPowerPort,.008,0),.0035,rubber,96);
 

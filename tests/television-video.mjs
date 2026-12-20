@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import * as THREE from '../dist/vendor/three.module.js';
+import {television as tv} from '../dist/media-layout.js';
 import {createTelevisionVideo,projectTVScreen,tvPlayerVars,TV_VIDEO_ID,PLAYER_WIDTH,PLAYER_HEIGHT} from '../dist/television-video.js';
 
 const screen=new THREE.Mesh(new THREE.PlaneGeometry(1.833,1.833*9/16),new THREE.MeshStandardMaterial());
-screen.position.set(3.175,1.47,9.72);screen.rotation.y=Math.PI/2;screen.updateMatrixWorld(true);
+screen.position.set(tv.frontX,tv.centerY,tv.centerZ);screen.rotation.y=Math.PI/2;screen.updateMatrixWorld(true);
 const original=screen.material;
 const perspective=new THREE.PerspectiveCamera(43,16/9,.05,150);
 const orthographic=new THREE.OrthographicCamera(-4,4,3,-3,.05,100);
@@ -17,9 +18,9 @@ for(const camera of [perspective,orthographic])for(const [x,y,z] of [[7,2,10],[5
   assert.ok(Math.abs(p.x/p.w-(expected.x+1)*width/2)<1e-7&&Math.abs(p.y/p.w-(1-expected.y)*height/2)<1e-7,`Corner ${i} matches WebGL projection`);
  }
 }
-perspective.position.set(2,1.47,9.72);perspective.lookAt(screen.position);perspective.updateMatrixWorld();
+perspective.position.set(2,tv.centerY,tv.centerZ);perspective.lookAt(screen.position);perspective.updateMatrixWorld();
 assert.equal(projectTVScreen(screen,perspective,1280,720),null,'Back of TV does not display mirrored video');
-orthographic.position.set(3.175,24,9.721);orthographic.lookAt(screen.position);orthographic.updateMatrixWorld();
+orthographic.position.set(tv.frontX,24,tv.centerZ+.001);orthographic.lookAt(screen.position);orthographic.updateMatrixWorld();
 assert.equal(projectTVScreen(screen,orthographic,1280,720),null,'Plan view hides edge-on TV');
 perspective.position.set(6,1.7,10);perspective.lookAt(10,1.7,10);perspective.updateMatrixWorld();
 assert.equal(projectTVScreen(screen,perspective,1280,720),null,'TV behind the viewer is hidden');

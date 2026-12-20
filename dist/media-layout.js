@@ -16,9 +16,9 @@ const partition=walls.find(w=>w.a[1]===742&&w.b[1]===742);
 const rightZ=point(partition.a)[1]+partition.t/2+1e-7;
 export const mediaShelves={rightZ,width:.86,depth:.215,levels:[.97,1.43]};
 
-// LG OLED83C14LA, dimensions without stand, from LG's specification sheet:
-// https://www.lg.com/uk/tvs/oled-tv/oled83c14la/
-export const television={model:'LG C1 83',width:1.851,height:1.062,depth:.0553,centerY:1.47,centerZ:mediaConsole.z,frontX:3.175};
+// LG OLED83C5ELA, dimensions without stand:
+// https://www.lg.com/it/tv-soundbar/oled-evo/oled83c5ela/
+export const television={model:'LG C5 83',width:1.842,height:1.055,depth:.0529,centerY:1.18,centerZ:mediaConsole.z,frontX:3.175};
 // Keep the lens, TV and the 45 cm top on the same axis. An oblique camera
 // shifts their projected centres because the drawer fronts are closer.
 export const livingView=[[6.01,mediaConsole.z],[television.frontX,1.13,mediaConsole.z]];

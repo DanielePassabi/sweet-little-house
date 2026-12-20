@@ -52,11 +52,13 @@ const look=(x,y)=>{ray.set(cabinet.localToWorld(new THREE.Vector3(x,y,.8)),new T
 assert.equal(look(drawers[0].position.x,.18)[0].object.name,'drawer-front','Closed drawer conceals all books');
 assert.equal(look(0,.18)[0].object.name,'oak-bay-back','Oak bay is clear of consoles and cables');
 assert.equal(look(0,.32)[0].object.name,'oak-bay-back','Open equipment bay has a real oak back');
-const tv=new THREE.Box3().setFromObject(station.getObjectByName('lg-c1-83'));
+const tv=new THREE.Box3().setFromObject(station.getObjectByName('lg-c5-83'));
 close(tv.getCenter(new THREE.Vector3()).z,boundsOf(top).getCenter(new THREE.Vector3()).z);
-close(tv.getCenter(new THREE.Vector3()).y,1.47);
+close(tv.getCenter(new THREE.Vector3()).y,1.18);
+close(tv.min.y-boundsOf(top).max.y,.2095);
 const [[eyeX,eyeZ],aim]=livingView;
 const screen=boundsOf(station.getObjectByName('oled-screen'));
+close(screen.getCenter(new THREE.Vector3()).y,1.18);
 close(screen.min.z-boundsOf(top).min.z,boundsOf(top).max.z-screen.max.z);
 for(const aspect of [16/9,1,9/16]){
  const camera=new THREE.PerspectiveCamera(65,aspect,.05,150);
