@@ -1,13 +1,14 @@
 import {getKitchenVariant,getDiningConfiguration} from './kitchen-variants.js?v=20261130-1';
 import {sofaColliders,sofaCoffeeTable} from './sofa-layout.js?v=20261012-1';
-import {mediaCollider} from './media-layout.js?v=20261130-2';
+import {mediaCollider} from './media-layout.js?v=20261220-2';
 import {room3Colliders} from './room3-layout.js?v=20261117-1';
 import {sanitaryColliders} from './sanitary-layout.js?v=20261016-4';
 import {wineCabinetCollider} from './wine-cabinet-layout.js?v=20261016-5';
 import {shoeCabinetCollider,shoeCabinetOpenCollider} from './entryway-layout.js?v=20261028-4';
 import {utilityColliders} from './utility-layout.js?v=20261205-1';
+import {vanityColliders} from './vanity-layout.js?v=20261220-2';
 import {bath1ShowerCollider} from './bath1-shower-layout.js?v=20261205-1';
-import {bedroomColliders} from './bedroom-layout.js?v=20261213-2';
+import {bedroomColliders,hallNiche} from './bedroom-layout.js?v=20261220-2';
 import {DEFAULT_EYE_HEIGHT} from './movement.js';
 import {canStand,point,insidePolygon} from './model.js';
 
@@ -21,10 +22,9 @@ export const furnitureColliders=[
  ...utilityColliders,
  {minX:-.08,maxX:2.60,minZ:14.05,maxZ:14.88},
  bath1ShowerCollider,
- {minX:1.12,maxX:2.32,minZ:4.58,maxZ:5.08},
- {minX:6.11,maxX:7.21,minZ:5.175,maxZ:5.675},
+ ...vanityColliders,
  {minX:5.70,maxX:6.62,minZ:7.00,maxZ:7.91},
- {minX:point([529,632])[0]-.06-.55,maxX:point([529,632])[0]-.06,minZ:point([529,632])[1]+.06,maxZ:point([529,742])[1]-.06},
+ hallNiche,
 ];
 furnitureColliders.push(...sofaColliders);
 furnitureColliders.push(circle(sofaCoffeeTable.x,sofaCoffeeTable.z,sofaCoffeeTable.r));

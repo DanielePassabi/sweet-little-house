@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import * as THREE from '../dist/vendor/three.module.js';
 import {createMediaStation} from '../dist/media-station.js';
-import {television,mediaConsole,mediaCollider,cableDuct,dockCableHole,desktopPC,gameControllers,ps4Pro,steamDeck,steamDock} from '../dist/media-layout.js';
+import {television,mediaConsole,mediaCollider,cableDuct,mediaBase,mediaWallX,gameControllers,ps4Pro,steamDeck,steamDock} from '../dist/media-layout.js';
 import {canStand} from '../dist/model.js';
 import {canWalk,setKitchenCollisionVariant} from '../dist/furniture-collisions.js';
 
@@ -13,21 +13,25 @@ const bounds=name=>new THREE.Box3().setFromObject(station.getObjectByName(name))
 const screen=bounds('lg-c1-83'),size=screen.getSize(new THREE.Vector3()),centre=screen.getCenter(new THREE.Vector3());
 assert.ok(Math.abs(size.z-1.851)<1e-6&&Math.abs(size.y-1.062)<1e-6,'LG C1 83-inch enclosure is exactly 185.1 × 106.2 cm');
 assert.ok(Math.abs(size.x-.0553)<.00002,'TV depth follows LG dimensions without a stand');
-assert.ok(Math.abs(centre.z-9.72)<1e-8&&Math.abs(centre.y-1.47)<1e-8,'Previous TV centre is preserved');
+assert.ok(Math.abs(centre.z-mediaConsole.z)<1e-8&&Math.abs(centre.y-1.47)<1e-8,'TV is centred over the Creta cabinet');
 const pc=bounds('desktop-pc');
-assert.ok(pc.min.y>=mediaConsole.top-1e-6&&pc.min.y<mediaConsole.top+.001,'Tower feet rest on the console');
+assert.ok(Math.abs(pc.min.y-mediaBase.top)<1e-6&&pc.max.z<mediaConsole.z-mediaConsole.width/2,'Tower feet rest on the oak extension');
 assert.ok(screen.min.z-pc.max.z>.09,'Raised PC is entirely beside the TV, with over 9 cm horizontal clearance');
 for(const name of ['desktop-pc','ps4-pro','steam-deck-docked',...gameControllers.map(c=>c.name)]){
  const b=bounds(name);
- assert.ok(b.min.x>=mediaConsole.x-mediaConsole.depth/2&&b.max.x<=mediaConsole.x+mediaConsole.depth/2,'Devices fit the console depth');
+ assert.ok(b.min.x>=mediaCollider.minX&&b.max.x<=mediaCollider.maxX,'Devices fit the console depth');
  assert.ok(b.min.z>=mediaCollider.minZ&&b.max.z<=mediaCollider.maxZ,'Devices fit the console width');
- assert.ok(b.min.y>=mediaConsole.top-.001&&b.min.y<mediaConsole.top+.007,'Each device rests on the console');
+ if(name!=='desktop-pc'){
+  assert.ok(Math.abs(b.min.y-mediaConsole.top)<.0001,'Every device rests on the raised cabinet top');
+  assert.ok(b.min.z>=mediaConsole.z-mediaConsole.width/2&&b.max.z<=mediaConsole.z+mediaConsole.width/2,'Devices fit across the top');
+  assert.ok(b.max.x<=mediaConsole.x+mediaConsole.depth/2,'Devices fit the 45 cm body');
+ }
 }
 // Read rendered bounds, including protruding controls, feet and cables.
 const ps4=bounds('ps4-pro'),deck=bounds('steam-deck-docked'),whitePad=bounds('white-controller'),greyPad=bounds('grey-controller');
 assert.ok(ps4.max.y<screen.min.y&&deck.max.y<screen.min.y,'New devices leave the television unobstructed');
 // Local +X points to the viewer's right and maps to decreasing world Z.
-assert.ok(ps4.min.z-whitePad.max.z>.20&&ps4.min.z>greyPad.max.z,'Flat PS4 sits left of both controllers with clear space');
+assert.ok(ps4.min.z>whitePad.max.z&&whitePad.min.z>greyPad.max.z&&greyPad.min.z>deck.max.z,'PS4, two pads and Deck sit separately in their original order');
 assert.ok(screen.min.y-ps4.max.y>.25,'Low horizontal console leaves generous space below the screen');
 assert.equal(station.getObjectByName('ps4-vertical-stand'),undefined,'No vertical stand remains');
 // Project the complete device bounds onto the screen plane from seats across
@@ -44,7 +48,6 @@ for(const [eyeX,eyeZ] of [[7.1,8.4],[6.1,8.4],[7.1,9.45],[7.1,10.5]]){
   assert.ok(projected.max.z<screen.min.z||projected.max.y<screen.min.y,'All devices leave the full screen visible from the sofa and chaise');
  }
 }
-assert.ok(deck.max.z<greyPad.min.z,'Docked Steam Deck stays to the right of both controllers');
 const ps4Tiers=new THREE.Box3();station.getObjectByName('ps4-pro-chassis').traverse(o=>{if(o.name==='ps4-tier')ps4Tiers.union(new THREE.Box3().setFromObject(o));});
 const ps4Size=ps4Tiers.getSize(new THREE.Vector3());
 assert.ok(Math.abs(ps4Size.y-.055)<1e-6&&Math.abs(ps4Size.x-.327)<1e-6&&Math.abs(ps4Size.z-.295)<1e-6,'Horizontal PS4 uses the official 295 × 327 × 55 mm chassis');
@@ -89,9 +92,7 @@ for(const name of ['pc-hdmi-cable','ps4-hdmi-cable','dock-hdmi-cable','tv-power-
  assert.ok(Math.abs(end.y-television.centerY)<1e-8,'Cable reaches the TV at its centre height');
  assert.ok(bounds(name).min.y<mediaConsole.top+.07,'Cable connects to the console area');
  const {path,tubularSegments,radialSegments}=cable.geometry.parameters;
- // The HDMI lead starts at the PC above the console before entering the duct.
- // Only its vertical riser belongs inside the raceway; height alone also selects
- // the exposed PC connection. Identify the riser by distance along the path.
+ // Check the whole riser, excluding the lead from the device.
  const riserIndex=name==='tv-power-cable'?0:1;
  const riser=path.curves[riserIndex],lengths=path.getCurveLengths();
  assert.ok(riser.isLineCurve3,'Raceway section is a straight riser');
@@ -119,28 +120,25 @@ for(const name of ['pc-hdmi-cable','ps4-hdmi-cable','dock-hdmi-cable','tv-power-
  }
  assert.ok(checkedRings>=3,'Check multiple complete cable cross-sections inside the raceway');
 }
-assert.ok(station.getObjectByName('pc-power-cable'),'PC power cable runs behind the console');
-// Check the actual tube vertices, including their thickness, against the wood
-// and the exposed top. This catches long diagonal runs and curve overshoot.
+for(const name of ['pc-power-cable','pc-hdmi-cable']){
+ const {path}=station.getObjectByName(name).geometry.parameters;
+ const lead=name==='pc-power-cable'?path:path.curves[0],start=lead.getPoint(0),end=lead.getPoint(1);
+ const drop=lead.getPointAt(.05),run=lead.getPointAt(.35);
+ assert.ok(drop.y<start.y-.03&&drop.x>start.x-.06,'Cable drops at the rear connector');
+ assert.ok(run.x<start.x-.25&&run.y<mediaBase.top+.03,'Cable curves left close to the plinth');
+ assert.ok(Math.abs(end.x)<cableDuct.width/2&&end.z===cableDuct.z,'PC lead enters the duct');
+}
 const rearZ=mediaConsole.x-mediaConsole.depth/2-television.frontX;
 for(const name of ['pc-hdmi-cable','ps4-hdmi-cable','dock-hdmi-cable','tv-power-cable','pc-power-cable','ps4-power-cable','dock-power-cable']){
- const cable=station.getObjectByName(name),p=cable.geometry.attributes.position;
+ const p=station.getObjectByName(name).geometry.attributes.position;
  for(let i=0;i<p.count;i++){
   const x=p.getX(i),y=p.getY(i),z=p.getZ(i);
-  if(y>mediaConsole.top-.024&&y<mediaConsole.top&&z>rearZ){
-   assert.ok(Math.hypot(x-dockCableHole.x,z-dockCableHole.z)<dockCableHole.radius,`${name} passes through the top opening, not through wood`);
-  }
-  if(z>rearZ&&z<rearZ+.012&&y>.112&&y<mediaConsole.top-.024){
-   assert.ok(Math.hypot(x-dockCableHole.x,y-dockCableHole.rearY)<dockCableHole.radius||Math.hypot(x,y-.34)<.025,`${name} passes through a rear opening`);
-  }
-  if(y>mediaConsole.top+.003&&y<.92&&Math.abs(x)>.04&&z>rearZ){
-   const behindDock=name.startsWith('dock-')&&Math.abs(x-steamDeck.x)<.04&&y<mediaConsole.top+.012;
-   const behindPS4=name.startsWith('ps4-')&&Math.abs(x-ps4Pro.x)<.08&&z<ps4Pro.z-ps4Pro.depth/2+.003;
-   const behindPC=name.startsWith('pc-')&&Math.abs(x-desktopPC.x)<.065&&z<desktopPC.z-desktopPC.width/2+.003;
-   assert.ok(behindDock||behindPS4||behindPC,`${name} cannot cross the visible top above the cabinet`);
-  }
+  if(y<mediaConsole.top&&Math.abs(x)<mediaConsole.width/2)assert.ok(z<rearZ,name+' passes behind the cabinet');
+  if(y>mediaConsole.top+.032&&y<.92)assert.ok(z<rearZ,name+' stays off the visible wall');
+  assert.ok(y>mediaBase.top,name+' clears oak slab');
  }
 }
+assert.ok(Math.abs(duct.min.x-mediaWallX)<1e-6);
 assert.ok(bounds('central-cable-duct').max.x<mediaCollider.minX,'Raceway fits behind the cabinet without entering its wood');
 const v=new THREE.Vector3(),instance=new THREE.Matrix4();let triangles=0;
 station.traverse(o=>{
@@ -156,6 +154,6 @@ station.traverse(o=>{
  }
 });
 assert.ok(triangles<45000,'Static gaming details stay within a modest geometry budget');
-for(const id of ['1','2','3']){setKitchenCollisionVariant(id);assert.equal(canWalk(mediaConsole.x,mediaConsole.z),false,'Console remains solid in all kitchens');assert.equal(canWalk(3.82,9.72),true,'Path in front of the console remains open');}
+for(const id of ['1','2','3','4']){setKitchenCollisionVariant(id);assert.equal(canWalk(mediaConsole.x,mediaConsole.z),false,'Console remains solid in all kitchens');assert.equal(canWalk(3.92,mediaConsole.z),true,'Path in front of the console remains open');}
 setKitchenCollisionVariant('1');
 console.log(`PASS: centred LG C1 185.1 × 106.2 cm, console-supported PC/PS4 Pro/docked Deck/controllers, connected central raceway, wall clearance; ${triangles} triangles.`);

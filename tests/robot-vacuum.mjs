@@ -5,10 +5,15 @@ import {canWalk,canWalkWithoutDoors,intersects,setKitchenCollisionVariant,setDoo
 import {createRobotController,clearRobotSegment,robotLayout,robotDockCollider,robotRoomOrder,isRobotArea,createRobotNavigation} from '../dist/robot-navigation.js';
 import {createRobotVacuum} from '../dist/robot-vacuum.js';
 import {createDoors} from '../dist/doors.js';
+import {createBedroomCabinets} from '../dist/bedroom-cabinets.js';
+import {createHallWardrobe} from '../dist/wardrobes.js';
+import {createTVConsole} from '../dist/tv-console.js';
 import {freezeStaticTransforms} from '../dist/render-state.js';
 import {shoeCabinetOpenCollider} from '../dist/entryway-layout.js';
 
-const isFree=(x,z,r)=>canWalkWithoutDoors(x,z,r,robotLayout.height)&&!doors.blocksWhenOpen(x,z,r)&&!intersects(robotDockCollider,x,z,r)&&!intersects(shoeCabinetOpenCollider,x,z,r);
+const openFurniture=[];
+const furnitureClear=(x,z,r)=>!openFurniture.some(m=>m.blocksPoint(x,z,r,robotLayout.height));
+const isFree=(x,z,r)=>canWalkWithoutDoors(x,z,r,robotLayout.height)&&furnitureClear(x,z,r)&&!doors.blocksWhenOpen(x,z,r)&&!intersects(robotDockCollider,x,z,r)&&!intersects(shoeCabinetOpenCollider,x,z,r);
 assert.ok(insidePolygon(robotLayout.dock.x,robotLayout.dock.z,rooms.find(r=>r.id==='bath2').polygon));
 
 assert.equal(clearRobotSegment({x:0,z:0},{x:1,z:0},x=>Math.abs(x-.5)>.03),false,'Swept check catches an obstacle between clear endpoints');
@@ -33,7 +38,7 @@ occluder.visible=false;assert.ok(visual.pick(ray,[occluder]));
 const nav=createRobotNavigation(isFree);
 for(const target of [{x:1,z:11},{x:1,z:9.7}])assert.equal(nav.route(robotLayout.dock,target),null,'Excluded rooms cannot be route destinations');
 setDoorCollisionTest(doors.blocksPoint);
-const liveFree=(x,z,r)=>canWalk(x,z,r,robotLayout.height)&&!intersects(robotDockCollider,x,z,r);
+const liveFree=(x,z,r)=>canWalk(x,z,r,robotLayout.height)&&furnitureClear(x,z,r)&&!intersects(robotDockCollider,x,z,r);
 function controller(onChange=()=>{}){return createRobotController({isFree,canMove:liveFree,prepareStep:doors.prepareRobotStep,onChange});}
 function advance(robot,dt=.1){
  const before=robot.state;
@@ -62,6 +67,27 @@ for(const variant of ['1','2','3','4']){
  assert.equal(robot.update(.1),false,'Completed tour stops rendering');
  console.log(`PASS: kitchen ${variant}, full collision-free tour of seven interior spaces and return (${(frames/10).toFixed(1)} simulated seconds).`);
 }
+// Verify the final kitchen and bedroom together with the extended TV drawers,
+// open niche and projecting wardrobe door on the approach to the bedroom.
+const unit=new THREE.BoxGeometry(1,1,1),material=new THREE.MeshStandardMaterial();
+const box=(w,h,d,m,x,y,z,parent=scene)=>{
+ const part=new THREE.Mesh(unit,m);part.position.set(x,y,z);part.scale.set(w,h,d);parent.add(part);return part;
+};
+const tall=createBedroomCabinets(box,{body:material,front:material,wood:material,pull:material}).wardrobe;
+const hall=createHallWardrobe(scene,box).userData.controller,tv=createTVConsole(scene,box).userData.controller;
+openFurniture.push(tall,hall,tv);
+for(const [system,ids] of [[tall,['corner','outer']],[hall,['left','right']],[tv,['1','2']]]){
+ for(const id of ids)system.toggle(id);
+ for(let i=0;i<25;i++)system.update(.1);
+ assert.ok(system.state.filter(d=>ids.includes(d.id)).every(d=>d.open));
+}
+const furnished=controller();furnished.toggle();
+for(let i=0;i<16000&&furnished.state.mode!=='docked';i++)advance(furnished);
+assert.equal(furnished.state.mode,'docked');
+assert.ok(furnished.state.completed);
+assert.deepEqual([...furnished.state.visited].sort(),[...robotRoomOrder].sort());
+console.log('PASS: full robot tour with bedroom and hall wardrobes and both TV drawers open.');
+openFurniture.length=0;
 const robot=controller();robot.toggle();for(let i=0;i<200;i++)advance(robot);
 robot.toggle();const paused=robot.state;assert.equal(paused.mode,'paused');
 for(let i=0;i<30;i++)assert.equal(robot.update(.1),false);

@@ -17,8 +17,8 @@ const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-6,`${a} != ${b}`);
 const settle=occupants=>{for(let i=0;i<30;i++)motion.update(.05,occupants);};
 const ray=new THREE.Raycaster(),occluders=[];room.traverse(o=>{if(o.isMesh)occluders.push(o);});
 room.updateMatrixWorld(true);
-assert.deepEqual(bridge.doorWidths,[.60,.45,.45,.60]);
-close(bridge.maxZ-bridge.minZ,2.1);
+assert.deepEqual(bridge.doorWidths,[.60,.50,.50,.60]);
+close(bridge.maxZ-bridge.minZ,2.2);
 for(const [i,l] of bridgeLeaves.entries()){
  close(hinges[i].position.z,l.direction===1?l.minZ:l.maxZ);
  hinges[i].traverse(o=>assert.ok(o.userData.dynamicFurniture,'Every moving descendant stays out of static batching'));
@@ -43,11 +43,11 @@ for(let i=0;i<20;i++){
  close(hinges[1].rotation.y,-hinges[2].rotation.y);
  assert.ok(hinges[1].rotation.y<=0&&hinges[2].rotation.y>=0,'Central fronts open from the centre toward opposite sides');
 }
-close(hinges[1].rotation.y,-Math.PI/2);close(hinges[2].rotation.y,Math.PI/2);
+close(hinges[1].rotation.y,-105*Math.PI/180);close(hinges[2].rotation.y,105*Math.PI/180);
 motion.toggle('3');settle();
 assert.ok(hinges[1].matrixWorld.equals(closed[1])&&hinges[2].matrixWorld.equals(closed[2]),'Either central door closes the pair');
 const lift=createBedLift(new THREE.Group(),()=>{});
-motion.canOpen=()=>lift.closed;
+motion.bedClosed=()=>lift.closed;
 lift.toggle();motion.toggle('1');assert.equal(motion.state[0].targetOpen,false,'A raised or rising bed prevents opening the bridge');
 lift.update(.1);lift.toggle();motion.toggle('1');assert.equal(motion.state[0].targetOpen,false,'Wait until lowering has completely finished');
 for(let i=0;i<30;i++)lift.update(.05);
@@ -57,8 +57,9 @@ const person={x:pose.x+pose.ux*.30,z:pose.z+pose.uz*.30,r:.09,top:2,bottom:0};
 motion.setOpen('1',true);settle([person]);
 assert.ok(motion.state[0].obstructed&&!motion.state[0].open,'Opening pauses before sweeping through a visitor');
 settle();assert.ok(motion.state[0].open,'Opening resumes when the visitor moves away');
-assert.ok(motion.blocksPoint(bridge.minX-.3,bridgeLeaves[0].minZ+.01,.03,1.9));
-assert.ok(!motion.blocksPoint(bridge.minX-.3,bridgeLeaves[0].minZ+.01,.03,1.5),'A low visitor or robot passes underneath');
+const openPose=bridgeLeafPose(bridgeLeaves[0],1);
+assert.ok(motion.blocksPoint(openPose.x+.3*openPose.ux,openPose.z+.3*openPose.uz,.03,1.9));
+assert.ok(!motion.blocksPoint(openPose.x+.3*openPose.ux,openPose.z+.3*openPose.uz,.03,1.5),'A low visitor or robot passes underneath');
 motion.setOpen('1',false);settle([person]);
 assert.ok(motion.state[0].obstructed&&motion.state[0].progress>0,'Closing also respects the swept volume');
 settle([{...person,top:.2}]);assert.equal(motion.state[0].progress,0);
@@ -94,6 +95,6 @@ assert.equal(ray.intersectObject(room,true)[0]?.object.name,'bookcase-shelf','On
 assert.ok(bridgeShelves.minZ>1.2,'Shelves are away from the window wall');
 room.visible=false;
 assert.equal(motion.pick(ray,occluders),null);
-assert.equal(motion.blocksPoint(bridge.minX-.3,bridgeLeaves[0].minZ+.01,.03,1.9),false,'Hidden Type 2 fronts do not obstruct Type 1');
+assert.equal(motion.blocksPoint(openPose.x+.3*openPose.ux,openPose.z+.3*openPose.uz,.03,1.9),false,'Hidden Type 2 fronts do not obstruct Type 1');
 motion.setOpen('1',false);assert.equal(motion.update(.1),false);
-console.log('PASS: 60/45/45/60 cm bridge, independent outer doors, linked central pair, hollow interiors, picking, reversible animation, swept head clearance and aligned wardrobe with bookcase behind its overhang.');
+console.log('PASS: 60/50/50/60 cm bridge, independent outer doors, linked central pair, hollow interiors, picking, reversible animation, swept head clearance and aligned wardrobe with bookcase behind its overhang.');

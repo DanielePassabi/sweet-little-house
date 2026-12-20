@@ -1,7 +1,7 @@
 import * as THREE from './vendor/three.module.js';
 import {bedUpholstery} from './bed-upholstery.js?v=20261114-3';
 
-import {bedLayout} from './bedroom-layout.js?v=20261213-2';
+import {bedLayout} from './bedroom-layout.js?v=20261220-2';
 import {createLiftingPlatform} from './bed-platform.js?v=20261213-2';
 
 // Local X runs from head to foot. The headboard faces the right wall in plan.

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import * as THREE from '../dist/vendor/three.module.js';
 import {createTVConsole} from '../dist/tv-console.js';
 import {createMediaStation} from '../dist/media-station.js';
-import {mediaConsole,mediaCollider,television,dockCableHole} from '../dist/media-layout.js';
+import {mediaConsole,mediaCollider,television,mediaBase,mediaShelves,mediaWallX} from '../dist/media-layout.js';
 import {canStand} from '../dist/model.js';
 import {canWalk,setKitchenCollisionVariant,intersects} from '../dist/furniture-collisions.js';
 import {freezeStaticTransforms} from '../dist/render-state.js';
@@ -10,14 +10,32 @@ const scene=new THREE.Scene(),unit=new THREE.BoxGeometry(1,1,1);
 const box=(w,h,d,m,x,y,z,parent)=>{const mesh=new THREE.Mesh(unit,m);mesh.position.set(x,y,z);mesh.scale.set(w,h,d);parent.add(mesh);return mesh;};
 const cabinet=createTVConsole(scene,box),station=createMediaStation(scene,box,{black:new THREE.MeshStandardMaterial(),screen:new THREE.MeshStandardMaterial(),wall:new THREE.MeshStandardMaterial()});
 scene.updateMatrixWorld(true);
-const bounds=new THREE.Box3().setFromObject(cabinet),size=bounds.getSize(new THREE.Vector3());
-assert.ok(Math.abs(size.z-2.70)<1e-6&&Math.abs(size.x-.48)<1e-6&&Math.abs(size.y-.44)<1e-6,'Console measures 270 × 48 × 44 cm');
-assert.ok(Math.abs(bounds.getCenter(new THREE.Vector3()).z-television.centerZ)<1e-8,'Console is centred below the existing TV');
-const tops=cabinet.children.filter(o=>o.name==='lacquered-module-top');
-assert.equal(tops.length,2,'Two adjacent modules');
-assert.ok(tops.every(top=>Math.abs(new THREE.Box3().setFromObject(top).max.y-mediaConsole.top)<1e-6));
+const boundsOf=o=>new THREE.Box3().setFromObject(o,true),sizeOf=o=>boundsOf(o).getSize(new THREE.Vector3());
+const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-6, `${a} != ${b}`);
+const slab=cabinet.getObjectByName('oak-base'),top=cabinet.getObjectByName('creta-top');
+close(sizeOf(slab).x,.60);close(sizeOf(slab).y,.051);close(boundsOf(slab).min.y,mediaBase.footHeight);
+const feet=cabinet.getObjectByName('oak-base-rubber-feet');
+assert.ok(feet.count>=8&&mediaBase.footHeight>0&&mediaBase.footHeight<=.02);
+close(boundsOf(feet).min.y,0);close(boundsOf(feet).max.y,boundsOf(slab).min.y);
+close(sizeOf(top).x,.45);close(sizeOf(top).z,2.25);close(sizeOf(top).y,.02);
+close(boundsOf(top).max.z,boundsOf(slab).max.z);
+close(boundsOf(slab).max.x-boundsOf(top).max.x,.15);
+close(boundsOf(top).max.y,mediaConsole.top);close(boundsOf(top).min.y-boundsOf(slab).max.y,.36);
+assert.ok(boundsOf(top).min.z>boundsOf(slab).min.z+.70,'Oak extends on the right, seen from the sofa');
+assert.equal(cabinet.children.filter(o=>o.name==='slate-upstand').length,2);
+const shelves=cabinet.children.filter(o=>o.name==='slate-shelf');
+assert.equal(shelves.length,2);
+for(const part of cabinet.children.filter(o=>o.name.startsWith('slate-')))close(boundsOf(part).min.x,mediaWallX);
+for(const [i,shelf] of shelves.entries()){
+ close(boundsOf(shelf).getCenter(new THREE.Vector3()).y,mediaShelves.levels[i]);
+ assert.ok(boundsOf(shelf).max.z<television.centerZ-television.width/2,'Both shelves stay to the right of the TV');
+}
 const drawers=cabinet.children.filter(o=>o.name.startsWith('tv-drawer-'));
-assert.equal(drawers.length,4,'Two drawers per module');
+assert.equal(drawers.length,2,'A drawer on either side of the open bay');
+for(const drawer of drawers){
+ const front=drawer.getObjectByName('drawer-front');
+ close(boundsOf(front).min.y,mediaBase.top);close(sizeOf(front).z,.896);
+}
 const manga=cabinet.getObjectByName('berserk-collection-1-43');
 assert.equal(manga.parent,drawers[0],'Entire Berserk collection belongs to a single drawer');
 assert.equal(manga.userData.volumes.length,43);
@@ -28,12 +46,12 @@ assert.ok(books.max.x<floor.max.x&&books.min.x>floor.min.x&&books.min.z>floor.mi
 const ray=new THREE.Raycaster();
 const look=(x,y)=>{ray.set(cabinet.localToWorld(new THREE.Vector3(x,y,.8)),new THREE.Vector3(-1,0,0));return ray.intersectObject(cabinet,true);};
 assert.equal(look(drawers[0].position.x,.18)[0].object.name,'drawer-front','Closed drawer conceals all books');
-assert.equal(look(0,.34).length,0,'Centred rear cable hole passes through');
-const holeZ=dockCableHole.z-(mediaConsole.x-television.frontX);
-const topRay=new THREE.Raycaster(cabinet.localToWorld(new THREE.Vector3(dockCableHole.x,mediaConsole.top+.10,holeZ)),new THREE.Vector3(0,-1,0));
-assert.equal(topRay.intersectObjects(tops).length,0,'Dock cables pass through a real top opening');
+assert.equal(look(0,.18)[0].object.name,'oak-bay-back','Oak bay is clear of consoles and cables');
+assert.equal(look(0,.32)[0].object.name,'oak-bay-back','Open equipment bay has a real oak back');
 const tv=new THREE.Box3().setFromObject(station.getObjectByName('lg-c1-83'));
-assert.ok(Math.abs(tv.getCenter(new THREE.Vector3()).z-9.72)<1e-8&&Math.abs(tv.getCenter(new THREE.Vector3()).y-1.47)<1e-8,'TV world position is unchanged');
+close(tv.getCenter(new THREE.Vector3()).z,boundsOf(top).getCenter(new THREE.Vector3()).z);
+close(tv.getCenter(new THREE.Vector3()).y,1.47);
+assert.ok(Math.abs(tv.getCenter(new THREE.Vector3()).z-9.72)>.2,'TV is off the previous wall centre');
 let triangles=0;
 cabinet.traverse(o=>{
  assert.ok(!o.isLight);if(!o.isMesh)return;
@@ -44,7 +62,7 @@ cabinet.traverse(o=>{
   const matrix=new THREE.Matrix4();if(o.isInstancedMesh)o.getMatrixAt(instance,matrix);
   const v=new THREE.Vector3().fromBufferAttribute(p,i).applyMatrix4(matrix).applyMatrix4(o.matrixWorld);
   assert.ok(Number.isFinite(v.x+v.y+v.z)&&canStand(v.x,v.z,0),'Finite geometry clear of architecture');
-  assert.ok(intersects(mediaCollider,v.x,v.z,.00001),'Closed cabinet fits the shared collision bounds');
+  if(!o.name.startsWith('slate-'))assert.ok(intersects(mediaCollider,v.x,v.z,.00001),'Closed cabinet fits the shared collision bounds');
  }
  for(const name of ['desktop-pc','ps4-pro','steam-deck-docked','white-controller','grey-controller']){
   const device=new THREE.Box3().setFromObject(station.getObjectByName(name)).expandByScalar(-.0001);
@@ -52,7 +70,7 @@ cabinet.traverse(o=>{
  }
 });
 assert.ok(triangles<14000);
-for(const id of ['1','2','3','4']){setKitchenCollisionVariant(id);assert.equal(canWalk(mediaConsole.x,mediaConsole.z),false);assert.ok(canWalk(3.82,9.72),'Closed front circulation stays open');}
+for(const id of ['1','2','3','4']){setKitchenCollisionVariant(id);assert.equal(canWalk(mediaConsole.x,mediaConsole.z),false);assert.ok(canWalk(3.92,mediaConsole.z),'Closed front circulation stays open');}
 const motion=cabinet.userData.controller;
 const occluders=[];cabinet.traverse(o=>{if(o.isMesh)occluders.push(o);});
 look(drawers[0].position.x,.18);
@@ -80,7 +98,7 @@ for(let i=0;i<30;i++)motion.update(.05,[{x:3.85,z:drawerZ,r:.20}]);
 assert.ok(motion.state[0].obstructed&&!motion.state[0].open,'Drawer pauses before reaching an occupant');
 for(let i=0;i<30;i++)motion.update(.05);
 assert.ok(motion.state[0].open,'Drawer resumes once the obstacle leaves');
-for(const id of ['2','3','4'])motion.toggle(id);
+motion.toggle('2');
 for(let i=0;i<30;i++)motion.update(.05);
-assert.ok(motion.state.every(d=>d.open),'All four drawers operate independently');
-console.log(`PASS: 270 cm lacquered console, fixed TV, four working drawers, concealed Berserk collection, cable openings, device support, collision and animation safety; ${triangles} triangles.`);
+assert.ok(motion.state.every(d=>d.open),'Both drawers operate independently');
+console.log(`PASS: 225 cm console on a 60 cm deep oak base, centred TV, two metal shelves, two working drawers, concealed Berserk collection, raised oak and rubber pads, device support, collision and animation safety; ${triangles} triangles.`);

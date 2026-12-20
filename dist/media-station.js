@@ -1,5 +1,5 @@
 import * as THREE from './vendor/three.module.js';
-import {television as tv,desktopPC as pc,gameControllers,ps4Pro as ps4,steamDeck as deck,steamDock as dock,cableDuct as duct,dockCableHole} from './media-layout.js?v=20261130-2';
+import {television as tv,desktopPC as pc,gameControllers,ps4Pro as ps4,steamDeck as deck,steamDock as dock,cableDuct as duct,mediaConsole,mediaWallX} from './media-layout.js?v=20261220-2';
 
 // Local X = width seen from the sofa, +Z = toward the viewer, Y = vertical.
 export function createMediaStation(parent,box,{black,screen,wall}){
@@ -13,7 +13,7 @@ export function createMediaStation(parent,box,{black,screen,wall}){
  const glass=new THREE.MeshPhysicalMaterial({color:'#8092b5',transparent:true,opacity:.16,roughness:.13,metalness:.08,depthWrite:false,side:THREE.DoubleSide});
  const block=(root,name,w,h,d,material,x,y,z)=>{const m=box(w,h,d,material,x,y,z,root);m.name=name;return m;};
  const add=(root,name,geometry,material,x,y,z)=>{const m=new THREE.Mesh(geometry,material);m.name=name;m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;root.add(m);return m;};
- const tube=(root,name,points,r,material)=>add(root,name,new THREE.TubeGeometry(Array.isArray(points)?new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(...p))):points,48,r,6,false),material,0,0,0);
+ const tube=(root,name,points,r,material,segments=48)=>add(root,name,new THREE.TubeGeometry(Array.isArray(points)?new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(...p))):points,segments,r,6,false),material,0,0,0);
  const pooled=new Map(),dummy=new THREE.Object3D();
  function instance(root,name,geometry,material,x,y,z,rx=0,ry=0,rz=0,sx=1,sy=1,sz=1){
   const key=root.uuid+geometry.uuid+material.uuid;
@@ -26,7 +26,8 @@ export function createMediaStation(parent,box,{black,screen,wall}){
  block(display,'oled-panel',tv.width,tv.height,.005,black,0,tv.centerY,-.0025);
  block(display,'oled-electronics',1.12,.51,tv.depth-.005,matte,0,tv.centerY-tv.height/2+.255,-(tv.depth+.005)/2);
  const picture=add(display,'oled-screen',new THREE.PlaneGeometry(1.833,1.833*9/16),screen,0,tv.centerY,.00001);picture.castShadow=false;
- block(station,'tv-wall-bracket',.36,.28,.024,graphite,0,1.33,-.069);
+ const wallZ=mediaWallX-tv.frontX;
+ for(const x of [-.125,.125])block(station,'tv-wall-bracket',.08,.28,-tv.depth-wallZ,graphite,x,1.33,(wallZ-tv.depth)/2);
  block(station,'central-cable-duct',duct.width,duct.top-duct.bottom,duct.depth,wall,0,(duct.top+duct.bottom)/2,duct.z);
  // Cover seams give the narrow wall-coloured raceway a readable edge.
  const seam=new THREE.MeshStandardMaterial({color:'#b9bdb9',roughness:.9});
@@ -129,9 +130,7 @@ export function createMediaStation(parent,box,{black,screen,wall}){
  block(handheld,'deck-usb-c-plug',.011,.006,.009,graphite,.024,deck.height/2+.004,0);
  tube(deckSetup,'deck-dock-usb-c-cable',[[.042,.009,-dock.depth/2],[.055,.045,-.055],[.043,.11,-.055],[usbTip.x,usbTip.y+.012,usbTip.z-.01],usbTip.toArray()],.0018,rubber);
 
- // Short leads drop immediately behind each device. Horizontal runs stay BELOW
- // the top, in the wall gap; only the covered raceway rises towards the TV.
- // Rounded polyline corners cannot overshoot onto the visible worktop.
+ // Round the route over the back edge before running behind the cabinet.
  function cableRoute(points){
   const path=new THREE.CurvePath(),p=points.map(v=>new THREE.Vector3(...v));let start=p[0];
   for(let i=1;i<p.length-1;i++){
@@ -142,23 +141,35 @@ export function createMediaStation(parent,box,{black,screen,wall}){
   }
   path.add(new THREE.LineCurve3(start,p.at(-1)));return path;
  }
- const rearLead=connector=>[connector,[connector[0],connector[1],duct.z],[connector[0],.34,duct.z]];
- const dockLead=connector=>[connector,[connector[0],dock.bottom-.05,dockCableHole.z],[connector[0],dockCableHole.rearY,duct.z]];
+ const rearLead=([x,y,z])=>[[x,y,z],[x,.007+mediaConsole.top,duct.z+.036],
+  [x,.007+mediaConsole.top,duct.z],[x,.34,duct.z]];
+ // Slack at the tower lets each lead fall first, then turn left along the
+ // back of the slab. The two leads reach the covered run in separate lanes.
+ function towerLead([x,y,z],lane,offset){
+  const low=pc.bottom+.007+offset,back=duct.z+.012+offset*.4;
+  return new THREE.CatmullRomCurve3([
+   [x,y,z],[x,y-.004,z-.021],[x-.006,y-(y-low)*.55,back+.023],
+   [x-.037,low+.011,back+.008],[x-.094,low,back],
+   [x-.25,low+.002,back-.006],[.76,low+.004,back-.009],
+   [.21,low+.011,back-.011],[.055,low+.04,duct.z],[lane,duct.bottom,duct.z]
+  ].map(p=>new THREE.Vector3(...p)));
+ }
  function videoCable(name,lead,entryX,radius=.0022){
   const path=new THREE.CurvePath();
-  path.add(cableRoute([...lead,[entryX,.34,duct.z]]));
-  path.add(new THREE.LineCurve3(new THREE.Vector3(entryX,.34,duct.z),new THREE.Vector3(entryX,1.40,duct.z)));
+  const cable=Array.isArray(lead)?cableRoute([...lead,[entryX,.34,duct.z]]):lead;
+  path.add(cable);
+  path.add(new THREE.LineCurve3(cable.getPoint(1),new THREE.Vector3(entryX,1.40,duct.z)));
   path.add(new THREE.LineCurve3(new THREE.Vector3(entryX,1.40,duct.z),new THREE.Vector3(entryX,tv.centerY,-.055)));
-  tube(station,name,path,radius,rubber);
+  tube(station,name,path,radius,rubber,128);
  }
  function powerCable(name,lead,lane,radius){tube(station,name,cableRoute([...lead,[lane,.30,duct.z],[lane,.25,duct.z]]),radius,rubber);}
  const ps4Port=[ps4.x-.06,ps4.bottom+ps4.footHeight+.025,ps4.z-ps4.depth/2-.003];
  block(playstation,'ps4-hdmi-plug',.012,.007,.009,graphite,-.06,ps4.footHeight+.025,-ps4.depth/2-.0045);
  block(playstation,'ps4-power-plug',.009,.006,.008,rubber,.07,ps4.footHeight+.018,-ps4.depth/2-.004);
  videoCable('ps4-hdmi-cable',rearLead(ps4Port),-.014);
- videoCable('dock-hdmi-cable',dockLead([deck.x-.023,dock.bottom+.007,deck.z+dockPortZ]),0);
+ videoCable('dock-hdmi-cable',rearLead([deck.x-.023,dock.bottom+.007,deck.z+dockPortZ]),0);
  powerCable('ps4-power-cable',rearLead([ps4.x+.07,ps4.bottom+ps4.footHeight+.018,ps4.z-ps4.depth/2-.003]),-.016,.002);
- powerCable('dock-power-cable',dockLead([deck.x+.021,dock.bottom+.007,deck.z+dockPortZ]),.015,.0018);
+ powerCable('dock-power-cable',rearLead([deck.x+.021,dock.bottom+.007,deck.z+dockPortZ]),.015,.0018);
 
  // HDMI goes to the TV centre; both power leads disappear behind the cabinet.
  tower.updateMatrix();
@@ -166,12 +177,12 @@ export function createMediaStation(parent,box,{black,screen,wall}){
  const pcVideoPort=pcConnector(.18,0),pcPowerPort=pcConnector(.06,-.05);
  block(tower,'pc-hdmi-plug',.009,.008,.014,graphite,-w/2-.003,.18,0);
  block(tower,'pc-power-plug',.009,.014,.018,rubber,-w/2-.003,.06,-.05);
- videoCable('pc-hdmi-cable',rearLead(pcVideoPort),-.008,.003);
+ videoCable('pc-hdmi-cable',towerLead(pcVideoPort,-.008,.012),-.008,.003);
  const powerPath=new THREE.CurvePath();
  powerPath.add(new THREE.LineCurve3(new THREE.Vector3(.008,.23,duct.z),new THREE.Vector3(.008,1.39,duct.z)));
  powerPath.add(new THREE.LineCurve3(new THREE.Vector3(.008,1.39,duct.z),new THREE.Vector3(.04,tv.centerY,-.055)));
  tube(station,'tv-power-cable',powerPath,.0025,rubber);
- powerCable('pc-power-cable',rearLead(pcPowerPort),.008,.0035);
+ tube(station,'pc-power-cable',towerLead(pcPowerPort,.008,0),.0035,rubber,96);
 
  // A shared curved silhouette and two moulded wings form each DualSense-style pad.
  function extrude(shape,depth,bevel=.002){const g=new THREE.ExtrudeGeometry(shape,{depth,bevelEnabled:true,bevelSize:bevel,bevelThickness:bevel,bevelSegments:2,steps:1,curveSegments:10});g.rotateX(-Math.PI/2);return g;}
@@ -185,7 +196,7 @@ export function createMediaStation(parent,box,{black,screen,wall}){
  else{for(const attribute of Object.values(rightWing.attributes))for(let i=0;i<attribute.count;i+=3)for(let j=0;j<attribute.itemSize;j++){const a=attribute.array[i*attribute.itemSize+j];attribute.array[i*attribute.itemSize+j]=attribute.array[(i+2)*attribute.itemSize+j];attribute.array[(i+2)*attribute.itemSize+j]=a;}}
  const buttonGeo=new THREE.CylinderGeometry(.0054,.0054,.0025,16),stickGeo=new THREE.CylinderGeometry(.009,.009,.006,20),stickRing=new THREE.TorusGeometry(.007,.001,5,20);
  for(const controller of gameControllers){
-  const pad=new THREE.Group();pad.name=controller.name;pad.position.set(controller.x,pc.bottom+.006,controller.z);pad.rotation.y=controller.angle;station.add(pad);
+  const pad=new THREE.Group();pad.name=controller.name;pad.position.set(controller.x,mediaConsole.top+.003,controller.z);pad.rotation.y=controller.angle;station.add(pad);
   const colour=new THREE.MeshStandardMaterial({color:controller.color,roughness:.72});
   add(pad,'controller-body',shell,rubber,0,0,0);
   add(pad,'controller-left-grip',leftWing,colour,0,.018,0);add(pad,'controller-right-grip',rightWing,colour,0,.018,0);

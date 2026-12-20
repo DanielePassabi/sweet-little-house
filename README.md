@@ -20,6 +20,19 @@ Il sito è pubblicato su GitHub Pages all'indirizzo https://danielepassabi.githu
 - Righello: selezionare due punti del pavimento in panoramica o pianta.
 - Apri **Impostazioni → Prese e interruttori** e attiva **Evidenzia nella scena**, oppure premi **P**. Un clic destro sul pavimento o sull’etichetta di una stanza apre la sezione per quell’ambiente. Il trascinamento con il tasto destro continua a spostare la panoramica.
 
+## Arredi Bergamin del 20 dicembre 2026
+
+In **Visita**, seleziona la stanza per inquadrare i nuovi arredi. Le dimensioni dei moduli seguono il preventivo del 17 dicembre. Le tonalità e le quote di posa prive di misure sono stime ricavate dai render.
+
+- **Camera matrimoniale** — Il **Tipo 2 · Bergamin (definitiva)** è la scelta iniziale. L’app conserva il Tipo 1 per chi lo ha già selezionato. Il ponte da 220 cm ha quattro ante sabbia da 60, 50, 50 e 60 cm. Le centrali si aprono insieme. Il letto con contenitore resta tra i due comodini moka, sospesi a 19 cm dal pavimento.
+- **Armadio della camera** — Il modulo ad angolo da 109,3 × 109,3 cm affianca due moduli da 60 cm. Con un clic si apre verso l’esterno prima l’anta con il profilo scuro, poi quella sul lato del letto. In chiusura l’ordine si inverte. Nel modello le due ante d’angolo hanno cerniere fisse e aprono a 135°, le due ante dritte a 105°. La libreria all’ingresso riprende il legno delle mensole a sinistra del ponte.
+- **Disimpegno** — Due ante a battente bianche con profili centrali lavagna. I tamponamenti laterali e superiore in finitura nuvola chiudono lo spazio tra armadio e nicchia. L’apertura si arresta prima delle pareti.
+- **Bagno 1** — Il bagno finestrato ha uno specchio da 85 × 72 cm con lampada da 30 cm, un lavabo integrato da 85 cm e una cassettiera meno profonda da 50 cm. Le basi nere con venature bianche hanno gole incassate. I pensili sabbia con apertura a pressione hanno frontali lisci. Il portasciugamani è fissato al fianco destro della base.
+- **Bagno 2** — Il bagno cieco ha uno specchio tondo retroilluminato da 85 cm di diametro, un lavabo d’appoggio sul piano in legno venato e due moduli sospesi color cioccolato chiaro da 50 e 70 cm. In entrambi i bagni un asciugamano scende dalla barra a destra del lavabo.
+- **Zona giorno** — La TV è centrata sul mobile chiaro da 225 × 45 cm. PS4, controller e Steam Deck poggiano sul piano. Il vano centrale in rovere da 45 cm resta libero fra due cassettoni da 90 cm. I volumi di Berserk restano nel cassetto sinistro. La base in rovere da circa 310 × 60 cm poggia su gommini da 12 mm e prosegue a destra sotto il PC. I cavi scendono dietro al PC e girano a sinistra verso la canaletta. Le due mensole in metallo lavagna sono a filo parete.
+
+Le verifiche specifiche sono in `tests/bed.mjs`, `tests/bedroom-bridge.mjs`, `tests/wardrobes.mjs`, `tests/vanities.mjs`, `tests/media-station.mjs` e `tests/tv-console.mjs`.
+
 ## Punti elettrici, scaldasalviette e finiture del 14 dicembre 2026
 
 Nelle impostazioni puoi scegliere un ambiente e filtrare i 28 gruppi di placche. Ogni colore indica un tipo di punto elettrico. I numeri con un bordo a più colori indicano gruppi misti. Premi di nuovo il filtro attivo per mostrare tutte le categorie.
@@ -35,7 +48,7 @@ Seleziona un numero nella scena o una voce in **Gruppo** per vedere le quote sti
 
 Le 16 foto e il video dell’11 dicembre documentano sette ambienti. La ricostruzione rappresenta 55 posizioni. Una placca può contenere più moduli. Le scatole aperte del disimpegno, visibili all’inizio del video, sono raffigurate con placche cieche. Il materiale non consente di censire terrazza e locale tecnico. Le posizioni, le altezze e l’aspetto dei moduli sono stime visive da controllare sul posto. Nessuna foto o ripresa è inclusa nel sito.
 
-In **Visita**, scegli **Bagno 1** o **Bagno 2** per vedere lo scaldasalviette centrato sul bidet. Per entrambi ho ipotizzato un modello bianco satinato da 46 × 106 cm con il bordo inferiore a 104 cm dal pavimento. Gli asciugamani sono verde salvia nel primo bagno e terracotta nel secondo. Il test `node tests/towel-warmers.mjs` controlla l’allineamento, l’appoggio sul rivestimento e gli ingombri rispetto a sanitari e placche.
+In **Visita**, dopo aver scelto **Bagno 1** o **Bagno 2**, girati verso i sanitari per vedere lo scaldasalviette centrato sul bidet. Per entrambi ho ipotizzato un modello bianco satinato da 46 × 106 cm con il bordo inferiore a 104 cm dal pavimento. Gli asciugamani sono verde salvia nel primo bagno e terracotta nel secondo. Il test `node tests/towel-warmers.mjs` controlla l’allineamento, l’appoggio sul rivestimento e gli ingombri rispetto a sanitari e placche.
 
 In `dist/electrical-layout.js` ogni gruppo è vincolato a una faccia di una parete esistente. Le quote delle placche e gli scostamenti laterali sono in centimetri. Cambiare arredi lascia fissi i punti. `dist/electrical.js` disegna i particolari in due gruppi di istanze e `dist/electrical-menu.js` gestisce filtri e inquadrature. `node tests/electrical.mjs` controlla appoggi, aperture, posizioni di osservazione e varianti degli arredi.
 

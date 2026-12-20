@@ -12,7 +12,7 @@ export const towelWarmers=sanitaryFixtures.filter(f=>f.type==='bidet').map(f=>{
 
 // A single piece of cloth runs behind the rail, over the tube and down the
 // front. Let the folds deepen below the bar and knit two bands into the hem.
-function towelGeometry(){
+export function towelGeometry({width=.255,radius=.019}={}){
  const columns=32,rows=48,positions=[],colors=[],uv=[],indices=[];
  for(let j=0;j<=rows;j++){
   const angle=Math.PI*THREE.MathUtils.clamp((j-16)/8,0,1);
@@ -21,11 +21,11 @@ function towelGeometry(){
   for(let i=0;i<=columns;i++){
    const u=i/columns;
    const wave=Math.sin(u*19+.7)+.4*Math.sin(u*43+drop*5);
-   const x=(u-.5)*.255;
-   const y=.019*Math.sin(angle)-drop*(1+.012*wave);
-   const z=-.019*Math.cos(angle)+front*drop*(.023+.019*wave);
+   const x=(u-.5)*width;
+   const y=radius*Math.sin(angle)-drop*(1+.012*wave);
+   const z=-radius*Math.cos(angle)+front*drop*(.023+.019*wave);
    positions.push(x,y,z);
-   uv.push(x,(j<16?-drop:j>24 ? .019*Math.PI+drop:.019*angle));
+   uv.push(x,(j<16?-drop:j>24 ? radius*Math.PI+drop:radius*angle));
    const tone=[1,3,44,46].includes(j) ? .72 : .97+.03*wave;
    colors.push(tone,tone,tone);
    if(i&&j){

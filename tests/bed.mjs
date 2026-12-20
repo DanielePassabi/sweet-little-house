@@ -55,45 +55,46 @@ createBedroomCabinets((w,h,d,material,x,y,z)=>{
 const leaves=[];units.traverse(o=>{if(o.name==='bridge-door')leaves.push(o);});
 assert.equal(leaves.length,4);
 for(const [i,leaf] of leaves.entries()){
- const b=boundsOf(leaf);close(b.min.y,1.65);close(b.max.y-b.min.y,.90);
+ const b=boundsOf(leaf);close(b.min.y,1.664);close(b.max.y-b.min.y,.915);close(b.max.y,2.579);
  close(b.max.z-b.min.z,bridge.doorWidths[i]-.003);
 }
-close(bridge.maxZ-bridge.minZ,2.10);
+close(bridge.maxZ-bridge.minZ,2.20);
 const shelves=units.children.filter(o=>o.name==='left-bridge-shelf');
 assert.equal(shelves.length,2,'Reference has two exposed shelves beside the bridge');
 assert.ok(bridge.minZ-bridgeShelves.minZ>.30,'Bridge stops before the window-side wall');
 assert.ok(bridgeShelves.minZ-bedside.minZ>.15,'Shelves move away from the window wall toward the left nightstand');
 for(const [i,shelf] of shelves.entries()){
  const b=boundsOf(shelf);close(b.min.y,bridgeShelves.levels[i]);close(b.max.z,bridge.minZ);
- close(b.min.x,bridge.minX); // Front edges align, so both shelves remain visible beside the doors.
+ close(b.max.x-b.min.x,.25);close(b.max.z-b.min.z,.45);close(b.max.y-b.min.y,.03);
 }
-assert.equal(units.children.filter(o=>o.name==='return-door').length,3,'Return has three tall fronts');
+for(const id of ['corner-return','corner-side','inner','outer'])assert.ok(units.getObjectByName(id+'-door'));
 assert.equal(units.children.filter(o=>o.name==='floating-bedside-drawer').length,2,'Both bedside drawers float above the floor');
+for(const n of [bedside,rightBedside])assert.ok(canWalk(n.maxX-.17,n.minZ+.15,.04,.15),'Robot fits below suspended bedside');
 close(bedside.maxZ-bedside.minZ,rightBedside.maxZ-rightBedside.minZ);
 close(centerZ-(bedside.minZ+bedside.maxZ)/2,(rightBedside.minZ+rightBedside.maxZ)/2-centerZ);
 close(bedFootprint.minZ-bedside.maxZ,rightBedside.minZ-bedFootprint.maxZ);
 assert.ok(bedFootprint.minZ>bedside.maxZ&&bedFootprint.maxZ<rightBedside.minZ,'Centred bed clears both equal nightstands');
 const terminal=boundsOf(units.getObjectByName('projecting-module'));
-assert.ok(terminal.min.x<wardrobe.return.minX-.59,'Extra module projects past the end of the existing return');
+assert.ok(terminal.min.x<wardrobe.inner.minX-.59,'Extra module projects past the end of the existing return');
 close(terminal.min.x,bedroomBookcase.minX);
 close(terminal.max.z,bedroomBookcase.minZ);
-const terminalDoor=boundsOf(units.getObjectByName('projecting-module-door'));
+const terminalDoor=boundsOf(units.getObjectByName('outer-door'));
 close(terminalDoor.min.z,wardrobe.return.minZ);
 close(terminal.max.z,wardrobe.return.maxZ);
 close(wardrobe.projecting.maxZ-wardrobe.projecting.minZ,wardrobe.return.maxZ-wardrobe.return.minZ);
 assert.equal(units.getObjectByName('projecting-module-wall-return'),undefined,'No square filler behind the end module');
 assert.ok(bedroomBookcase.maxZ>terminal.max.z,'Library sits behind the wardrobe, beyond its back face');
-const surround=boundsOf(units.getObjectByName('light-oak-bed-surround'));
-assert.ok(bridge.base-surround.max.y>.40,'White wall remains visible between the low surround and the bridge');
+const surround=boundsOf(units.getObjectByName('moka-bed-surround'));
+assert.ok(surround.min.y>.4&&bridge.base-surround.max.y>.40,'White wall remains visible between the low surround and the bridge');
 const b=bedroomBookcase,bookcase=units.children.filter(o=>o.name.startsWith('bookcase-'));
 units.updateMatrixWorld(true);
-assert.equal(bookcase.filter(o=>o.name==='bookcase-shelf').length,7,'Six open compartments from floor to wardrobe top');
+assert.equal(bookcase.filter(o=>o.name==='bookcase-shelf').length,8,'Seven open compartments from floor to wardrobe top');
 for(let i=0;i<b.bays;i++){
- const y=.065+(i+.5)*(b.height-.065-.022)/b.bays;
+ const y=.065+(i+.5)*(b.height-.065-.026)/b.bays;
  const ray=new THREE.Raycaster(new THREE.Vector3(b.minX-.1,y,(b.minZ+b.maxZ)/2),new THREE.Vector3(1,0,0));
  const hit=ray.intersectObjects(bookcase)[0];
  assert.equal(hit?.object.name,'bookcase-back','Each shelf bay is open toward the entrance, without a solid front');
- close(hit.point.x,b.maxX-.022);
+ close(hit.point.x,b.maxX-.026);
 }
 for(const object of units.children){
  const b=boundsOf(object);
@@ -142,8 +143,8 @@ for(const area of [bedFootprint,...Object.values(wardrobe),shoeUnit,bedside,righ
  assert.equal(canWalk((area.minX+area.maxX)/2,(area.minZ+area.maxZ)/2,.18),false);
 }
 const gapZ=(bedside.maxZ+bedFootprint.minZ)/2;
-assert.equal(canWalk(headX-.24,gapZ,.01,1.75),false,'Bridge blocks a tall probe in the gap beside the bed');
-assert.equal(canWalk(headX-.24,gapZ,.01,.15),true,'The narrow gap below the bridge stays free at floor height');
+assert.equal(canWalk(headX-.18,gapZ,.01,1.75),false,'Bridge blocks a tall probe in the gap beside the bed');
+assert.equal(canWalk(headX-.18,gapZ,.01,.15),true,'The narrow gap below the bridge stays free at floor height');
 assert.ok(bedFootprint.minX-shoeUnit.maxX>.85,'At least 85 cm clear at narrowest foot passage');
 for(const p of [[5,1.55],[5,centerZ],[6.5,4],[5.10,4.8],[5.10,5.5],[5.4,6.1],[4.65,5.8]])assert.ok(canWalk(...p),'Circulation to the bedroom and bathroom remains free');
 for(const area of [shoeUnit,bridge,bridgeShelves]){

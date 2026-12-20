@@ -8,7 +8,7 @@
  <link rel="stylesheet" href="./style.css?v=20261214-2">
  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;450;500;550;600;650;700&amp;family=Manrope:wght@400;500;600;650;700;750&amp;display=swap" media="print" onload="this.media='all'">
  <script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/controls/OrbitControls.js":"./vendor/OrbitControls.js"}}</script>
- <link rel="modulepreload" href="./app.js?v=20261214-2">
+ <link rel="modulepreload" href="./app.js?v=20261220-2">
  <noscript><style>#startup-status,.startup-track{display:none}</style></noscript>
 </head>
 <body class="is-starting">
@@ -87,7 +87,19 @@
    </details>
    <details class="panel-section">
     <summary>La camera matrimoniale</summary>
-    <div class="panel-content"><label class="field" for="bedroom-type">Configurazione<select id="bedroom-type"><option value="1">Tipo 1 · Armadio lineare</option><option value="2" selected>Tipo 2 · Armadio ad angolo</option></select></label><div id="bed-storage-controls"><p class="note">Clicca il letto per aprire o richiudere il contenitore.</p><div class="door-buttons"><button id="bed-lift" type="button" aria-pressed="false">Solleva il letto</button></div></div><div id="bedroom-bridge-controls" class="panel-subsection"><h2>Ante del ponte</h2><div class="door-buttons"><button type="button" data-bridge-door="1" aria-pressed="false">Apri anta 1</button><button type="button" data-bridge-door="2-3" aria-pressed="false">Apri ante centrali 2–3</button><button type="button" data-bridge-door="4" aria-pressed="false">Apri anta 4</button></div><p id="bridge-status" class="note" role="status"></p></div></div>
+    <div class="panel-content"><label class="field" for="bedroom-type">Configurazione<select id="bedroom-type"><option value="1">Tipo 1 · Armadio lineare</option><option value="2" selected>Tipo 2 · Bergamin (definitiva)</option></select></label><div id="bed-storage-controls"><p class="note">Clicca il letto per aprire o richiudere il contenitore.</p><div class="door-buttons"><button id="bed-lift" type="button" aria-pressed="false">Solleva il letto</button></div></div><div id="bedroom-bridge-controls" class="panel-subsection"><h2>Ante del ponte</h2><div class="door-buttons"><button type="button" data-bridge-door="1" aria-pressed="false">Apri anta 1</button><button type="button" data-bridge-door="2-3" aria-pressed="false">Apri ante centrali 2–3</button><button type="button" data-bridge-door="4" aria-pressed="false">Apri anta 4</button></div><p id="bridge-status" class="note" role="status"></p>
+     <h2>Armadio ad angolo</h2><div class="door-buttons">
+      <button type="button" data-wardrobe="corner" data-label="angolo">Apri angolo</button>
+      <button type="button" data-wardrobe="inner" data-label="anta sinistra">Apri anta sinistra</button>
+      <button type="button" data-wardrobe="outer" data-label="anta destra">Apri anta destra</button>
+     </div><p id="wardrobe-status" class="note" role="status"></p></div></div>
+   </details>
+   <details class="panel-section">
+    <summary>Il disimpegno</summary>
+    <div class="panel-content"><h2>Armadio in nicchia</h2><div class="door-buttons">
+     <button type="button" data-wardrobe="left" data-label="anta sinistra">Apri anta sinistra</button>
+     <button type="button" data-wardrobe="right" data-label="anta destra">Apri anta destra</button>
+    </div><p id="hall-status" class="note" role="status"></p></div>
    </details>
    <details class="panel-section">
     <summary>Illuminazione</summary>
@@ -116,7 +128,7 @@
    </details>
    <details class="panel-section tv-settings">
     <summary>La TV</summary>
-    <div class="panel-content"><div class="panel-subsection"><h2>Mobile TV · 270 cm</h2><div class="door-buttons"><button type="button" data-tv-drawer="1" aria-pressed="false">Apri cassetto 1</button><button type="button" data-tv-drawer="2" aria-pressed="false">Apri cassetto 2</button><button type="button" data-tv-drawer="3" aria-pressed="false">Apri cassetto 3</button><button type="button" data-tv-drawer="4" aria-pressed="false">Apri cassetto 4</button></div><p id="tv-drawer-status" class="note" role="status"></p></div><label class="field">Video in loop<input id="tv-power" type="checkbox" checked></label><label class="field">Audio TV<input id="tv-audio" type="checkbox"></label><p id="tv-status" class="note" role="status">Riproduzione continua, anche fuori inquadratura.</p><button id="tv-play" type="button" hidden>Avvia video</button><a id="tv-external" href="https://www.youtube.com/watch?v=njX2bu-_Vw4" target="_blank" rel="noopener noreferrer" hidden>Apri su YouTube</a></div>
+    <div class="panel-content"><div class="panel-subsection"><h2>Mobile TV · 225 cm</h2><div class="door-buttons"><button type="button" data-tv-drawer="1" aria-pressed="false">Apri cassetto 1</button><button type="button" data-tv-drawer="2" aria-pressed="false">Apri cassetto 2</button></div><p id="tv-drawer-status" class="note" role="status"></p></div><label class="field">Video in loop<input id="tv-power" type="checkbox" checked></label><label class="field">Audio TV<input id="tv-audio" type="checkbox"></label><p id="tv-status" class="note" role="status">Riproduzione continua, anche fuori inquadratura.</p><button id="tv-play" type="button" hidden>Avvia video</button><a id="tv-external" href="https://www.youtube.com/watch?v=njX2bu-_Vw4" target="_blank" rel="noopener noreferrer" hidden>Apri su YouTube</a></div>
    </details>
    <details class="panel-section robot-settings">
     <summary>Robot aspirapolvere</summary>
@@ -134,7 +146,7 @@
   try{
    // Give the cover a paint before the cached module starts building the house.
    await nextPaint();await nextPaint();
-   const {firstFrameReady}=await import('./app.js?v=20261214-2');
+   const {firstFrameReady}=await import('./app.js?v=20261220-2');
    status.textContent='Preparazione della vista 3D…';
    await firstFrameReady;
    await nextPaint();

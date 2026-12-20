@@ -1,11 +1,13 @@
 import * as THREE from './vendor/three.module.js';
 
+import {mediaBase,mediaConsole} from './media-layout.js?v=20261220-2';
+
 // Collection paperbacks: 13 × 18 cm. Spine thicknesses are illustrative.
 // Two rows, front to back, fit inside a single drawer at their original scale.
-export const berserkBay={x:0,width:.615,bottom:.066,top:.414,rear:-.20,front:.185};
+export const berserkBay={x:0,width:.84,bottom:mediaBase.top+.033,top:mediaConsole.top-.02,rear:-.181,front:.195};
 const columns=16,cellWidth=64,cellHeight=512,atlasWidth=1024,atlasHeight=2048;
 export const berserkVolumes=[];
-for(const [first,count,z] of [[1,22,.05],[23,21,-.11]]){
+for(const [first,count,z] of [[1,22,.07],[23,21,-.09]]){
  const widths=Array.from({length:count},(_,i)=>[.0185,.0192,.018,.0201,.0196,.0206,.0188][(first+i-1)%7]);
  const span=widths.reduce((a,b)=>a+b,0)+(count-1)*.0005;
  let cursor=berserkBay.x-span/2;
