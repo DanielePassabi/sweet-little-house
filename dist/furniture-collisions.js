@@ -7,7 +7,7 @@ import {wineCabinetCollider} from './wine-cabinet-layout.js?v=20261016-5';
 import {shoeCabinetCollider,shoeCabinetOpenCollider} from './entryway-layout.js?v=20261028-4';
 import {utilityColliders} from './utility-layout.js?v=20261205-1';
 import {vanityColliders} from './vanity-layout.js?v=20261220-2';
-import {bath1ShowerCollider} from './bath1-shower-layout.js?v=20261220-4';
+import {bath1ShowerCollider,bath1BraceCollider} from './bath1-shower-layout.js?v=20261220-5';
 import {bedroomColliders,hallNiche} from './bedroom-layout.js?v=20261220-2';
 import {DEFAULT_EYE_HEIGHT} from './movement.js';
 import {canStand,point,insidePolygon} from './model.js';
@@ -21,7 +21,7 @@ export const furnitureColliders=[
  shoeCabinetCollider,
  ...utilityColliders,
  {minX:-.08,maxX:2.60,minZ:14.05,maxZ:14.88},
- bath1ShowerCollider,
+ bath1ShowerCollider,bath1BraceCollider,
  ...vanityColliders,
  {minX:5.70,maxX:6.62,minZ:7.00,maxZ:7.91},
  hallNiche,

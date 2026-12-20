@@ -337,7 +337,7 @@ La foto fornita guida il mobile impianto bianco con fascia nera, il serbatoio ci
 
 Guardando la finestra dall’interno del bagno, l’anta unica ha la maniglia a sinistra e le cerniere a destra: apre verso l’interno a 90°, parallela alla parete destra. Le finestre delle camere e quella larga del soggiorno conservano le due ante.
 
-La proposta walk-in ha un solo vetro fisso di circa **100 × 200 cm** sul lato sinistro e un ingresso aperto di circa **92 cm** sul lato destro, libero per il movimento della finestra. In entrambe le versioni un montante verticale collega il bordo superiore del vetro al soffitto. Soffione e miscelatore sono sulla parete sinistra e lo scarico lineare è spostato verso la stessa parete. Destra e sinistra si riferiscono sempre alla vista verso la finestra.
+La proposta walk-in ha un solo vetro fisso di circa **100 × 200 cm** sul lato sinistro e un ingresso aperto di circa **92 cm** sul lato destro, libero per il movimento della finestra. In entrambe le versioni un montante in acciaio inox scende dal soffitto e si aggancia al bordo verticale destro del vetro con due morsetti. Soffione e miscelatore sono sulla parete sinistra e lo scarico lineare è spostato verso la stessa parete. Destra e sinistra si riferiscono sempre alla vista verso la finestra.
 
 Geometria in `dist/bath1-shower.js`, quote e collisioni in `dist/bath1-shower-layout.js`. `tests/bath1-shower.mjs` controlla il verso dell’anta, il passaggio a finestra aperta e l’intero arco di apertura, inclusa la maniglia, rispetto a vetro, sostegno e rubinetteria. Le dimensioni del vetro e le distanze sono indicative per confrontare la soluzione: le misure effettive di serramento e piatto restano da confermare.
 

@@ -1,6 +1,6 @@
 import * as THREE from './vendor/three.module.js';
 import {HEIGHT} from './model.js';
-import {bath1Shower as layout} from './bath1-shower-layout.js?v=20261220-4';
+import {bath1Shower as layout} from './bath1-shower-layout.js?v=20261220-5';
 
 export function createBath1Shower(parent,box,{ceramic,metal,dark,glass}){
  const root=new THREE.Group();root.name='bath1-walk-in-shower';parent.add(root);
@@ -19,13 +19,19 @@ export function createBath1Shower(parent,box,{ceramic,metal,dark,glass}){
  block('single-walk-in-glass',panel.thickness,panel.height,panel.end-panel.start,glass,panel.x,panel.bottom+panel.height/2,(panel.start+panel.end)/2);
  block('glass-wall-channel',.026,panel.height+.01,.018,metal,panel.x,panel.bottom+panel.height/2,panel.end-.009);
  for(const z of [panel.start+.08,panel.end-.08])block('glass-floor-clamp',.030,.045,.045,metal,panel.x,.0785,z);
- // A short vertical stay grips both faces of the glass, directly below
- // a ceiling plate. The fixed screen is shared by both vanity variants.
- const edge=panel.bottom+panel.height,start=edge+brace.capHeight,end=HEIGHT-brace.plateThickness;
- block('brace-ceiling-plate',.054,brace.plateThickness,.054,metal,panel.x,(end+HEIGHT)/2,brace.z);
- block('glass-brace',.018,end-start,.018,metal,panel.x,(start+end)/2,brace.z);
- block('brace-glass-clamp',.030,brace.capHeight,.047,metal,panel.x,(edge+start)/2,brace.z);
- for(const sign of [-1,1])block('brace-clamp-jaw',.010,.034,.047,metal,panel.x+sign*(panel.thickness+.010)/2,edge-.017,brace.z);
+ // The stay runs beside the free right edge. Two U-clamps grip the pane
+ // from the side, leaving its top edge clear.
+ const edge=panel.start,rodZ=edge-brace.offset,top=panel.bottom+panel.height;
+ const {plateThickness,rodSize,clampHeight,projection}=brace;
+ block('brace-ceiling-plate',.054,plateThickness,.054,metal,panel.x,HEIGHT-plateThickness/2,rodZ);
+ let end=HEIGHT-plateThickness;
+ for(const drop of [brace.upperDrop,brace.lowerDrop]){
+  const y=top-drop,start=y+clampHeight/2;
+  block('glass-brace',rodSize,end-start,rodSize,metal,panel.x,(start+end)/2,rodZ);
+  block('brace-glass-clamp',.030,clampHeight,projection,metal,panel.x,y,edge-projection/2);
+  for(const sign of [-1,1])block('brace-clamp-jaw',.010,clampHeight,.026,metal,panel.x+sign*(panel.thickness+.010)/2,y,edge+.013);
+  end=y-clampHeight/2;
+ }
  // Shower hardware is attached to the left side wall, not the window wall.
  block('left-wall-mixer',.18,.065,.044,metal,shower.x,1.10,shower.wallZ-.022);
  for(const x of [shower.x-.065,shower.x+.065]){

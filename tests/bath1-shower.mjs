@@ -28,18 +28,33 @@ const head=shower.getObjectByName('left-wall-rain-head'),mixer=shower.getObjectB
 assert.ok(mixer.position.z>5.04&&head.position.z>4.6,'Shower comes from the left side wall');
 assert.ok(drain.position.z>4.9,'Drain is offset to the left wet end');
 assert.ok(Math.abs(drain.position.x-(layout.tray.back+layout.tray.front)/2)<1e-8,'Drain runs across the tray near the left wall');
-const partBounds=name=>new THREE.Box3().setFromObject(shower.getObjectByName(name));
-const brace=partBounds('glass-brace'),plate=partBounds('brace-ceiling-plate'),clamp=partBounds('brace-glass-clamp');
+const boundsFor=name=>shower.children.filter(o=>o.name===name).map(o=>new THREE.Box3().setFromObject(o)).sort((a,b)=>b.max.y-a.max.y);
+const rods=boundsFor('glass-brace'),[plate]=boundsFor('brace-ceiling-plate'),clamps=boundsFor('brace-glass-clamp'),jaws=boundsFor('brace-clamp-jaw');
 const close=(a,b)=>assert.ok(Math.abs(a-b)<1e-6);
 assert.equal(shower.getObjectByName('brace-wall-plate'),undefined);
-close(plate.max.y,HEIGHT);close(plate.min.y,brace.max.y);
-close(brace.min.y,clamp.max.y);close(clamp.min.y,panelBounds.max.y);
-for(const part of [brace,plate,clamp]){
- const center=part.getCenter(new THREE.Vector3());
- close(center.x,layout.glass.x);close(center.z,layout.brace.z);
- assert.ok(part.min.z>panelBounds.min.z&&part.max.z<panelBounds.max.z);
+assert.equal(rods.length,2);assert.equal(clamps.length,2);assert.equal(jaws.length,4);
+close(plate.max.y,HEIGHT);
+const axis=plate.getCenter(new THREE.Vector3());
+close(axis.x,layout.glass.x);
+for(const [i,rod] of rods.entries()){
+ const clamp=clamps[i],center=rod.getCenter(new THREE.Vector3());
+ close(center.x,axis.x);close(center.z,axis.z);
+ close(rod.max.y,i===0?plate.min.y:clamps[i-1].min.y);
+ close(rod.min.y,clamp.max.y);
+ assert.ok(rod.max.z<panelBounds.min.z&&rod.min.z>=clamp.min.z,'Stay follows the free right edge outside the pane');
+ close(clamp.max.z,panelBounds.min.z);
+ assert.ok(clamp.max.y<panelBounds.max.y,'Side clamps leave the top edge free');
+ const pair=jaws.filter(j=>Math.abs(j.max.y-clamp.max.y)<1e-6).sort((a,b)=>a.min.x-b.min.x);
+ assert.equal(pair.length,2);
+ close(pair[0].max.x,panelBounds.min.x);close(pair[1].min.x,panelBounds.max.x);
+ for(const jaw of pair){
+  close(jaw.min.z,clamp.max.z);close(jaw.min.y,clamp.min.y);
+  assert.ok(jaw.max.z>panelBounds.min.z&&jaw.max.z<panelBounds.max.z);
+ }
 }
-assert.equal(shower.children.filter(o=>o.name==='brace-clamp-jaw').length,2);
+const probeZ=clamps[1].min.z+.002;
+assert.ok(!canWalk(axis.x,probeZ,.001),'The lower clamp blocks head contact');
+assert.ok(canWalk(axis.x,probeZ,.001,1.6),'The floor beneath the clamps stays clear');
 shower.traverse(o=>{if(!o.isMesh)return;
  const bounds=new THREE.Box3().setFromObject(o);
  assert.ok(bounds.min.y>=0&&bounds.max.y<=(['glass-brace','brace-ceiling-plate'].includes(o.name)?HEIGHT+1e-6:2.2));

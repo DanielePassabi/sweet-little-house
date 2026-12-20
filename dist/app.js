@@ -18,7 +18,7 @@ import {createInteriorLighting,createCeiling,createWallPaint,smartFixtures} from
 import {createDoors} from './doors.js?v=20261101-1';
 import {createWindows} from './windows.js?v=20261206-1';
 import {createVanities} from './vanities.js?v=20261220-4';
-import {createBath1Shower} from './bath1-shower.js?v=20261220-4';
+import {createBath1Shower} from './bath1-shower.js?v=20261220-5';
 import {hingedDoorLayout} from './hinged-doors.js';
 import {createBathroomTiles} from './bathroom-tiles.js?v=20261214-1';
 import {createOakTexture} from './floor-finishes.js?v=20261214-1';
@@ -45,7 +45,7 @@ import {createTowelWarmers} from './towel-warmers.js?v=20261220-2';
 import {createWineCabinet} from './wine-cabinet.js?v=20261016-5';
 import {createUtilityRoom} from './utility.js?v=20261205-1';
 import {sofaLayout,sofaPumpkins,sofaCoffeeTable} from './sofa-layout.js?v=20261012-1';
-import {canWalk,canWalkWithoutDoors,intersects,furnitureColliders,safeRoomPosition,setKitchenCollisionVariant,setBedroomCollisionVariant,setDoorCollisionTest,setShoeCabinetExtent} from './furniture-collisions.js?v=20261220-4';
+import {canWalk,canWalkWithoutDoors,intersects,furnitureColliders,safeRoomPosition,setKitchenCollisionVariant,setBedroomCollisionVariant,setDoorCollisionTest,setShoeCabinetExtent} from './furniture-collisions.js?v=20261220-5';
 import {applyMaterialDetails,applyKitchenMaterials,finishPlaster} from './material-details.js?v=20261214-1';
 import {solarPosition,romeDate} from './solar.js?v=20260916-1';
 
